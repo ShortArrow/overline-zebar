@@ -90,6 +90,14 @@ export const RootConfigSchema = z.object({
   widgets: AllWidgetSettingsSchema.partial(),
 });
 
+/**
+ * The longest config file text that is parsed. zod records one issue for
+ * every entry of a list or record that fails validation, so the cost of a
+ * failed parse grows with the input; the text is refused before parsing
+ * past this length.
+ */
+export const MAX_IMPORTED_CONFIG_LENGTH = 262_144;
+
 export type ImportedConfigResult =
   | { success: true; data: z.infer<typeof RootConfigSchema> }
   | { success: false; error: Error };
@@ -98,9 +106,18 @@ export type ImportedConfigResult =
  * Reads the text of a config file the user chose to import.
  *
  * @returns the config with its defaults filled in, or the error that says
- *   why the text is not a config. It never throws.
+ *   why the text is not a config or that it is longer than
+ *   MAX_IMPORTED_CONFIG_LENGTH. It never throws.
  */
 export function parseImportedConfig(jsonString: string): ImportedConfigResult {
+  if (jsonString.length > MAX_IMPORTED_CONFIG_LENGTH) {
+    return {
+      success: false,
+      error: new Error(
+        `The file is too large to be a config (${jsonString.length} characters, the limit is ${MAX_IMPORTED_CONFIG_LENGTH}).`
+      ),
+    };
+  }
   try {
     const validation = RootConfigSchema.safeParse(JSON.parse(jsonString));
     return validation.success
