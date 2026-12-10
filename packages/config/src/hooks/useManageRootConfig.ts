@@ -1,6 +1,6 @@
 import { configService } from '../ConfigService';
 import { defaultConfig } from '../defaults/default-config';
-import { RootConfigSchema } from '../zod-types';
+import { parseImportedConfig } from '../zod-types';
 import { useConfigDispatch, useConfigState } from './useConfigContext';
 
 export function useManageRootConfig() {
@@ -17,24 +17,14 @@ export function useManageRootConfig() {
   };
 
   const importConfig = (jsonString: string) => {
-    try {
-      const parsed = JSON.parse(jsonString);
-      const validationResult = RootConfigSchema.safeParse(parsed);
-      if (validationResult.success) {
-        configService.saveConfig(validationResult.data);
-        dispatch({ type: 'LOAD_CONFIG', config: validationResult.data });
-        return { success: true };
-      } else {
-        console.error('Config validation error:', validationResult.error);
-        return { success: false, error: validationResult.error };
-      }
-    } catch (error: unknown) {
-      console.error('Error parsing config file:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error : new Error(String(error)),
-      };
+    const result = parseImportedConfig(jsonString);
+    if (!result.success) {
+      console.error('Config import failed:', result.error);
+      return { success: false, error: result.error };
     }
+    configService.saveConfig(result.data);
+    dispatch({ type: 'LOAD_CONFIG', config: result.data });
+    return { success: true };
   };
 
   return { resetConfig, exportConfig, importConfig };

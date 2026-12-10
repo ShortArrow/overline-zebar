@@ -5,7 +5,7 @@ const SystrayIconSchema = z.string();
 export const ThemeSchema = z.object({
   id: z.string(),
   name: z.string(),
-  colors: z.record(z.string()),
+  colors: z.record(z.string(), z.string()),
 });
 
 export const LabelColorSchema = z.union([
@@ -59,7 +59,7 @@ export const MainWidgetSettingsSchema = BaseWidgetSettingsSchema.extend({
   dynamicWorkspaceIndicator: z.boolean().default(false),
   timeFormat: z.string().default('EEE d MMM t'),
   timeLocale: z.string().default('en-GB'),
-  providers: ProviderSettingsSchema.default({}),
+  providers: ProviderSettingsSchema.prefault({}),
   systemStatThresholds: z.array(ThresholdSchema).default([]),
   batteryThresholds: z.array(ThresholdSchema).default([]),
   useInlineStats: z.boolean().default(false),
@@ -89,3 +89,44 @@ export const RootConfigSchema = z.object({
   app: AppSettingsSchema,
   widgets: AllWidgetSettingsSchema.partial(),
 });
+
+/**
+ * The longest config file text that is parsed. zod records one issue for
+ * every entry of a list or record that fails validation, so the cost of a
+ * failed parse grows with the input; the text is refused before parsing
+ * past this length.
+ */
+export const MAX_IMPORTED_CONFIG_LENGTH = 262_144;
+
+export type ImportedConfigResult =
+  | { success: true; data: z.infer<typeof RootConfigSchema> }
+  | { success: false; error: Error };
+
+/**
+ * Reads the text of a config file the user chose to import.
+ *
+ * @returns the config with its defaults filled in, or the error that says
+ *   why the text is not a config or that it is longer than
+ *   MAX_IMPORTED_CONFIG_LENGTH. It never throws.
+ */
+export function parseImportedConfig(jsonString: string): ImportedConfigResult {
+  if (jsonString.length > MAX_IMPORTED_CONFIG_LENGTH) {
+    return {
+      success: false,
+      error: new Error(
+        `The file is too large to be a config (${jsonString.length} characters, the limit is ${MAX_IMPORTED_CONFIG_LENGTH}).`
+      ),
+    };
+  }
+  try {
+    const validation = RootConfigSchema.safeParse(JSON.parse(jsonString));
+    return validation.success
+      ? { success: true, data: validation.data }
+      : { success: false, error: validation.error };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error : new Error(String(error)),
+    };
+  }
+}
