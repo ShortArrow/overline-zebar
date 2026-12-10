@@ -1,4 +1,4 @@
-// Run with: node --test test/
+// Run with: pnpm test
 //
 // Zebar joins the arguments of a shell call with a space and allows the
 // call when a privilege's argsRegex matches anywhere in that string

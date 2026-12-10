@@ -20,7 +20,7 @@
     "check-format": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,md,html,yaml,vue,svelte,graphql}\"",
     "lint": "eslint . && pnpm --filter \"./widgets/*\" run lint",
     "lint:fix": "eslint . --fix && pnpm --filter \"./widgets/*\" run lint:fix",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "react-compiler-runtime": "catalog:",
