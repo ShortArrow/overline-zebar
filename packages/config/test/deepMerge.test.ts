@@ -81,3 +81,13 @@ test('a __proto__ key from parsed JSON does not reach Object.prototype', () => {
   assert.equal(({} as Record<string, unknown>).polluted, undefined);
   assert.equal(Object.hasOwn(Object.prototype, 'polluted'), false);
 });
+
+test('a __proto__ key from parsed JSON becomes the prototype of the result', () => {
+  const source = JSON.parse('{"__proto__": {"polluted": "yes"}}');
+
+  const result = deepMerge({ a: 1 }, source) as Record<string, unknown>;
+
+  assert.equal(result.polluted, 'yes');
+  assert.deepEqual(Object.keys(result), ['a']);
+  assert.equal(JSON.stringify(result), '{"a":1}');
+});
