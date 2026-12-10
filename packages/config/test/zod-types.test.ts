@@ -1,4 +1,4 @@
-// Run with: node --test packages/config/test/
+// Run with: pnpm --filter @overline-zebar/config test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { RootConfigSchema } from '../src/zod-types.ts';
