@@ -78,6 +78,17 @@ test('an empty list of ranges draws every number as a normal one', () => {
   });
 });
 
+test('a range with a color the ring has no classes for is drawn as a normal one', () => {
+  const unknown = [
+    { id: 'a', min: 0, max: 100, labelColor: '--icon' },
+  ] as unknown as Threshold[];
+
+  assert.deepEqual(colorsOf('50%', unknown), {
+    text: 'text-text',
+    stroke: 'stroke-success',
+  });
+});
+
 test('the ring is filled by the number as a percentage', () => {
   near(filledPartOf('0%'), 0);
   near(filledPartOf('25%'), 0.25);

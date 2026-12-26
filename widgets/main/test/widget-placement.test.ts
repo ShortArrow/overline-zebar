@@ -92,17 +92,24 @@ test('the popup opens 6 pixels under the bar', async () => {
 });
 
 test('the popup has the size it was asked for, on the primary monitor', async () => {
-  const placement = await calculateWidgetPlacementFromRight(
-    chipAt(1700, 1900),
-    { width: 320, height: 240 }
-  );
+  const size = { width: 320, height: 240 };
 
-  assert.equal(placement.width, '320px');
-  assert.equal(placement.height, '240px');
-  assert.deepEqual(placement.monitorSelection, { type: 'primary' });
+  const fromRight = await calculateWidgetPlacementFromRight(
+    chipAt(1700, 1900),
+    size
+  );
+  const fromLeft = await calculateWidgetPlacementFromLeft(chipAt(12, 60), size);
+
+  for (const placement of [fromRight, fromLeft]) {
+    assert.equal(placement.width, '320px');
+    assert.equal(placement.height, '240px');
+    assert.deepEqual(placement.monitorSelection, { type: 'primary' });
+  }
 });
 
 test('the popup does not reserve space at the screen edge', async () => {
+  windowSize.height = 52;
+
   const fromRight = await calculateWidgetPlacementFromRight(
     chipAt(1700, 1900),
     POPUP
@@ -112,8 +119,13 @@ test('the popup does not reserve space at the screen edge', async () => {
     POPUP
   );
 
-  assert.equal(fromRight.dockToEdge.enabled, false);
-  assert.equal(fromLeft.dockToEdge.enabled, false);
+  for (const placement of [fromRight, fromLeft]) {
+    assert.deepEqual(placement.dockToEdge, {
+      enabled: false,
+      edge: 'top',
+      windowMargin: '52px',
+    });
+  }
 });
 
 test('a chip that is not on the page yet counts as the left edge', async () => {
