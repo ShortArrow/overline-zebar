@@ -6,8 +6,9 @@
  * keyword, and `enum`. The bundler accepts all three, so the tests go through
  * the TypeScript compiler the package already depends on instead.
  *
- * `zebar` talks to the desktop app and has nothing to answer it here, so it
- * resolves to `zebar-stub.mjs`.
+ * `zebar` talks to the desktop app and has nothing to answer it here, so the
+ * sources get `zebar-stub.mjs` in its place. A test file that imports `zebar`
+ * itself gets the real package: it is there to test that package.
  *
  * Use: node --import ./test/support/register.mjs --test "test/*.test.ts"
  */
@@ -19,6 +20,7 @@ import ts from 'typescript';
 const ZEBAR_STUB = new URL('./zebar-stub.mjs', import.meta.url).href;
 const SUFFIXES = ['', '.ts', '.tsx', '/index.ts'];
 const TYPESCRIPT_FILE = /\.tsx?$/;
+const TEST_FILE = /\.test\.tsx?$/;
 
 function isFile(url) {
   return statSync(fileURLToPath(url), { throwIfNoEntry: false })?.isFile();
@@ -26,7 +28,7 @@ function isFile(url) {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === 'zebar') {
+    if (specifier === 'zebar' && !TEST_FILE.test(context.parentURL ?? '')) {
       return { url: ZEBAR_STUB, shortCircuit: true };
     }
     if (specifier.startsWith('.') && context.parentURL?.startsWith('file:')) {
