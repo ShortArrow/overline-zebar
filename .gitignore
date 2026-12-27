@@ -30,3 +30,6 @@ public/geistMono
 
 # Windows reserved device names
 nul
+
+# type checker build cache
+*.tsbuildinfo
