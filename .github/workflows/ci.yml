@@ -27,6 +27,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Test
+        run: pnpm --recursive --include-workspace-root run --if-present test
+
       - name: Check formatting
         run: pnpm check-format
 
