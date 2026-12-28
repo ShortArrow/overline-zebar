@@ -1,5 +1,6 @@
 import { useWidgetSetting } from '@overline-zebar/config';
 import { DateOutput } from 'zebar';
+import { timeFormatOptions } from '../utils/timeFormatOptions';
 
 interface TimeDisplayProps {
   dateOutput: DateOutput | null;
@@ -19,23 +20,7 @@ export function TimeDisplay({ dateOutput }: TimeDisplayProps) {
     safeTimeFormat !== 'EEE d MMM t' || safeTimeLocale !== 'en-GB';
 
   if (isCustomConfigured) {
-    // Parse ICU format string to Intl.DateTimeFormat options
-    const formatOptions: Intl.DateTimeFormatOptions = {
-      hour: 'numeric',
-      minute: 'numeric',
-    };
-
-    // Add date components based on format string
-    if (safeTimeFormat.includes('E')) formatOptions.weekday = 'short';
-    if (safeTimeFormat.includes('d')) formatOptions.day = 'numeric';
-    if (safeTimeFormat.includes('M')) formatOptions.month = 'short';
-    if (safeTimeFormat.includes('y')) formatOptions.year = 'numeric';
-    if (safeTimeFormat.includes('s')) formatOptions.second = 'numeric';
-
-    // Check for 12-hour format (h = 12-hour, a = AM/PM marker)
-    if (safeTimeFormat.includes('h') || safeTimeFormat.includes('a')) {
-      formatOptions.hour12 = true;
-    }
+    const formatOptions = timeFormatOptions(safeTimeFormat);
 
     try {
       return (
