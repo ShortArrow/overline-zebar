@@ -34,7 +34,7 @@
         "shellCommands": [
           {
             "program": "shutdown",
-            "argsRegex": ".*"
+            "argsRegex": "^/[sa]$"
           }
         ]
       },
@@ -118,12 +118,7 @@
         "rules": []
       },
       "privileges": {
-        "shellCommands": [
-          {
-            "program": "shutdown",
-            "argsRegex": ".*"
-          }
-        ]
+        "shellCommands": []
       },
       "presets": [
         {
