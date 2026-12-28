@@ -3,14 +3,22 @@
  *
  * `emittedEvents` lists the names of the events the code under test sent to
  * the widget's window, oldest first. A test empties it before it acts.
+ *
+ * `windowSize` is the size the widget's window reports. A test sets its
+ * fields before it acts.
  */
 export const emittedEvents = [];
+
+export const windowSize = { width: 0, height: 0 };
 
 export function currentWidget() {
   return {
     tauriWindow: {
       emit(eventName) {
         emittedEvents.push(eventName);
+      },
+      async outerSize() {
+        return { ...windowSize };
       },
     },
   };
