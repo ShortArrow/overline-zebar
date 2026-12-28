@@ -95,6 +95,11 @@ test('the ring is filled by the number as a percentage', () => {
   near(filledPartOf('100%'), 1);
 });
 
+test('only the first number in the text is read', () => {
+  near(filledPartOf('25% of 90'), 0.25);
+  assert.equal(colorsOf('25% of 90').stroke, 'stroke-success');
+});
+
 test('text without a number is an empty ring in the normal color', () => {
   near(filledPartOf('n/a'), 0);
   assert.equal(colorsOf('n/a').stroke, 'stroke-success');
