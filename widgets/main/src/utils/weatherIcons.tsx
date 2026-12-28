@@ -26,7 +26,6 @@ export const getWeatherIcon = (
       return <CloudMoon strokeWidth={2.5} className={iconClass} />;
     case 'light_rain_day':
     case 'light_rain_night':
-    case 'thunder_night':
       return <CloudDrizzle strokeWidth={2.5} className={iconClass} />;
     case 'heavy_rain_day':
       return <CloudRain strokeWidth={2.5} className={iconClass} />;
@@ -37,6 +36,7 @@ export const getWeatherIcon = (
     case 'snow_night':
       return <CloudSnow strokeWidth={2.5} className={iconClass} />;
     case 'thunder_day':
+    case 'thunder_night':
       return <CloudLightning strokeWidth={2.5} className={iconClass} />;
     default:
       return <Cloud strokeWidth={2.5} className={iconClass} />;

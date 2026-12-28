@@ -40,12 +40,9 @@ test('snow is the same icon day or night', () => {
   assert.equal(iconFor('snow_night'), CloudSnow);
 });
 
-test('thunder by day is lightning', () => {
+test('thunder is lightning, day or night', () => {
   assert.equal(iconFor('thunder_day'), CloudLightning);
-});
-
-test('as it stands, thunder by night is drizzle and not lightning', () => {
-  assert.equal(iconFor('thunder_night'), CloudDrizzle);
+  assert.equal(iconFor('thunder_night'), CloudLightning);
 });
 
 test('a status the widget does not know is a plain cloud', () => {
