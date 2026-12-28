@@ -82,12 +82,28 @@ test('a __proto__ key from parsed JSON does not reach Object.prototype', () => {
   assert.equal(Object.hasOwn(Object.prototype, 'polluted'), false);
 });
 
-test('a __proto__ key from parsed JSON becomes the prototype of the result', () => {
+test('a __proto__ key from parsed JSON is left out of the result', () => {
   const source = JSON.parse('{"__proto__": {"polluted": "yes"}}');
 
   const result = deepMerge({ a: 1 }, source) as Record<string, unknown>;
 
-  assert.equal(result.polluted, 'yes');
+  assert.equal(result.polluted, undefined);
+  assert.equal(Object.getPrototypeOf(result), Object.prototype);
   assert.deepEqual(Object.keys(result), ['a']);
-  assert.equal(JSON.stringify(result), '{"a":1}');
+});
+
+test('a __proto__ key inside a nested object or a list item is left out too', () => {
+  const source = JSON.parse(
+    '{"app": {"__proto__": {"polluted": "yes"}}, "list": [{"id": "a", "__proto__": {"polluted": "yes"}}]}'
+  );
+
+  const result = deepMerge(
+    { app: { radius: '4px' }, list: [{ id: 'a' }] },
+    source
+  ) as { app: Record<string, unknown>; list: Record<string, unknown>[] };
+
+  assert.equal(result.app.polluted, undefined);
+  assert.equal(Object.getPrototypeOf(result.app), Object.prototype);
+  assert.equal(result.list[0].polluted, undefined);
+  assert.equal(Object.getPrototypeOf(result.list[0]), Object.prototype);
 });

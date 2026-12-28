@@ -6,6 +6,8 @@ export function deepMerge<T extends object>(target: T, source: Partial<T>): T {
   const result: T = { ...target };
 
   for (const key in source) {
+    // Assigning to `__proto__` would replace the result's prototype.
+    if (key === '__proto__') continue;
     if (Object.prototype.hasOwnProperty.call(source, key)) {
       const sourceValue = source[key as keyof T];
       const targetValue = target[key as keyof T];
