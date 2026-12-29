@@ -85,10 +85,12 @@ function updateAppSetting<K extends keyof RootConfig['app']>(
 }
 
 /**
- * Names that reach an object's prototype instead of a property of its own.
- * A widget name or a setting key equal to one of them is never written.
+ * True for a name that reaches an object's prototype instead of a property of
+ * its own. A widget name or a setting key like that is never written.
  */
-const RESERVED_NAMES = new Set(['__proto__', 'constructor', 'prototype']);
+function isReservedName(name: string): boolean {
+  return name === '__proto__' || name === 'constructor' || name === 'prototype';
+}
 
 function updateWidgetSetting(
   widgetName: keyof AllWidgetSettings,
@@ -96,7 +98,7 @@ function updateWidgetSetting(
   value: unknown
 ): RootConfig {
   const config = loadConfig(true);
-  if (RESERVED_NAMES.has(widgetName) || RESERVED_NAMES.has(key)) {
+  if (isReservedName(widgetName) || isReservedName(key)) {
     return config;
   }
   const widgets = config.widgets as Record<string, unknown>;
@@ -114,7 +116,7 @@ function updateWidgetSettings(
   settings: Record<string, unknown>
 ): RootConfig {
   const config = loadConfig(true);
-  if (RESERVED_NAMES.has(widgetName)) {
+  if (isReservedName(widgetName)) {
     return config;
   }
   const widgets = config.widgets as Record<string, unknown>;
