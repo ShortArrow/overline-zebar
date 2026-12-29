@@ -20,13 +20,16 @@ export function TimeDisplay({ dateOutput }: TimeDisplayProps) {
     safeTimeFormat !== 'EEE d MMM t' || safeTimeLocale !== 'en-GB';
 
   if (isCustomConfigured) {
+    // The moment comes from the provider so that each of its reports redraws
+    // the clock; a moment read here would not count as a change.
+    const moment = dateOutput ? new Date(dateOutput.now) : new Date();
     const formatOptions = timeFormatOptions(safeTimeFormat);
 
     try {
       return (
         <div className="h-full flex items-center justify-center px-1">
           {new Intl.DateTimeFormat(safeTimeLocale, formatOptions)
-            .format(new Date())
+            .format(moment)
             .replace(/,/g, '')}
         </div>
       );
@@ -35,14 +38,14 @@ export function TimeDisplay({ dateOutput }: TimeDisplayProps) {
       try {
         return (
           <div className="h-full flex items-center justify-center px-1">
-            {new Date().toLocaleTimeString(safeTimeLocale)}
+            {moment.toLocaleTimeString(safeTimeLocale)}
           </div>
         );
       } catch {
         // Ultimate fallback - no locale
         return (
           <div className="h-full flex items-center justify-center px-1">
-            {new Date().toLocaleTimeString()}
+            {moment.toLocaleTimeString()}
           </div>
         );
       }
