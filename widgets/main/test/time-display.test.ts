@@ -50,7 +50,19 @@ function clockShown(
       )
     )
   );
-  return markup.replace(/<[^>]+>/g, '');
+  return withoutTags(markup);
+}
+
+// One pass can leave a tag behind when the text between two tags itself looks
+// like a tag, so the removal repeats until nothing more comes out.
+function withoutTags(markup: string): string {
+  let text = markup;
+  let before: string;
+  do {
+    before = text;
+    text = text.replace(/<[^>]+>/g, '');
+  } while (text !== before);
+  return text;
 }
 
 test('with the usual format and locale the clock shows what the provider formatted', () => {
