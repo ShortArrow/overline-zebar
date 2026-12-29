@@ -10,6 +10,7 @@ import { useWindowEffects } from './hooks/useWindowEffects';
 import { useConfigChangeIpc } from './ipc/hooks/useConfigChangeIpc';
 import { useThemePreviewIpc } from './ipc/hooks/useThemePreviewIpc';
 import { deepMerge } from './utils/deepMerge';
+import { fontFamilyCss } from './utils/fontFamilyCss';
 import { withDerivedThemeColors } from './utils/theme-colors';
 import { RootConfigSchema } from './zod-types';
 
@@ -51,7 +52,7 @@ export const ConfigProvider: React.FC<{
     if (state.app.fontFamily) {
       document.documentElement.style.setProperty(
         '--font-mono',
-        `'${state.app.fontFamily.replace(/'/g, "\\'")}'`
+        fontFamilyCss(state.app.fontFamily)
       );
     }
   }, [state.app.fontFamily]);
