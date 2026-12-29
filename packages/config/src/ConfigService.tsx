@@ -103,7 +103,8 @@ function updateWidgetSetting(
   if (!widgets[widgetName]) {
     widgets[widgetName] = {};
   }
-  (widgets[widgetName] as Record<string, unknown>)[key] = value;
+  const settings = widgets[widgetName] as Record<string, unknown>;
+  settings[key] = value;
   saveConfig(config);
   return config;
 }
