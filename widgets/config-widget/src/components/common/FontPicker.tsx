@@ -1,4 +1,4 @@
-import { useAppSetting } from '@overline-zebar/config';
+import { fontFamilyCss, useAppSetting } from '@overline-zebar/config';
 import {
   Button,
   Dialog,
@@ -15,10 +15,6 @@ import { useFontPermission } from '../../hooks/useFontPermission';
 import { useLocalFontAccess } from '../../hooks/useLocalFontAccess';
 import { useLocalFonts } from '../../hooks/useLocalFonts';
 import { cn } from '../../utils/cn';
-
-function familyCss(family: string): string {
-  return `'${family.replace(/'/g, "\\'")}'`;
-}
 
 interface FontPickerFallbackProps {
   value: string;
@@ -45,7 +41,7 @@ function FontTrigger({ fontFamily, onClick }: FontTriggerProps) {
     <Button type="button" onClick={onClick}>
       <span
         className="truncate text-left"
-        style={{ fontFamily: familyCss(fontFamily) }}
+        style={{ fontFamily: fontFamilyCss(fontFamily) }}
       >
         {fontFamily || 'Default'}
       </span>
@@ -71,7 +67,7 @@ function FontRow({ family, active, onSelect }: FontRowProps) {
     >
       <span
         className="truncate text-left"
-        style={{ fontFamily: familyCss(family) }}
+        style={{ fontFamily: fontFamilyCss(family) }}
       >
         {family}
       </span>
