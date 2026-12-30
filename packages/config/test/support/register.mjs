@@ -13,6 +13,9 @@
  * `@overline-zebar/ui` names its built files, which are not there until the
  * package is built, so whatever imports it gets its sources instead.
  *
+ * `@/` is each widget's own name for its `src` folder, set in its
+ * tsconfig.json.
+ *
  * A workspace package's file may be named without its extension
  * (`@overline-zebar/config/src/utils/generateId`).
  *
@@ -41,9 +44,18 @@ registerHooks({
     if (specifier === '@overline-zebar/ui') {
       return { url: UI_SOURCES, shortCircuit: true };
     }
-    if (specifier.startsWith('.') && context.parentURL?.startsWith('file:')) {
+    const parent = context.parentURL ?? '';
+    const ownSources = parent.lastIndexOf('/src/');
+    const relative =
+      specifier.startsWith('@/') && ownSources !== -1
+        ? parent.slice(0, ownSources + '/src/'.length) + specifier.slice(2)
+        : specifier;
+    if (
+      (relative.startsWith('.') || relative.startsWith('file:')) &&
+      parent.startsWith('file:')
+    ) {
       for (const suffix of SUFFIXES) {
-        const candidate = new URL(specifier + suffix, context.parentURL);
+        const candidate = new URL(relative + suffix, parent);
         if (isFile(candidate)) {
           return { url: candidate.href, shortCircuit: true };
         }
