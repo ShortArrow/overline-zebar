@@ -4,20 +4,23 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ArgumentEditor } from '../src/components/UpdateScriptModal.tsx';
 
-function textOf(args: string[]) {
+/** What each argument field shows while it is empty. */
+function hintsOf(args: string[]) {
   const markup = renderToStaticMarkup(
     createElement(ArgumentEditor, { args, onChange: () => {} })
   );
-  return markup.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
+  return [...markup.matchAll(/<input[^>]*placeholder="([^"]*)"/g)].map(
+    ([, hint]) => hint.replaceAll('&quot;', '"')
+  );
 }
 
-test('the editor says that a space starts a new argument and how to keep one together', () => {
-  const text = textOf([]);
-
-  assert.match(text, /A space starts a new argument\./);
-  assert.match(text, /&quot;double quotes&quot;/);
+test('an empty argument field shows that text with spaces goes in double quotes', () => {
+  assert.deepEqual(hintsOf(['']), ['e.g. --flag or "text with spaces"']);
 });
 
-test('the note is there whether or not arguments have been added', () => {
-  assert.match(textOf(['--new-window']), /A space starts a new argument\./);
+test('a field that already has text keeps the same hint for when it is emptied', () => {
+  assert.deepEqual(hintsOf(['--new-window', '']), [
+    'e.g. --flag or "text with spaces"',
+    'e.g. --flag or "text with spaces"',
+  ]);
 });

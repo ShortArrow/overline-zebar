@@ -75,17 +75,13 @@ export function ArgumentEditor({
       <label className="block text-sm font-medium text-text/80">
         Arguments
       </label>
-      <p className="mt-1 text-xs text-text-muted">
-        A space starts a new argument. Wrap an argument that contains spaces in
-        &quot;double quotes&quot;.
-      </p>
       <div className="max-h-32 overflow-y-auto pr-2 mt-2 space-y-2">
         {args.map((arg, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
               value={arg}
               onChange={(e) => handleArgChange(index, e.target.value)}
-              placeholder="e.g. --new-window"
+              placeholder='e.g. --flag or "text with spaces"'
             />
             <Button onClick={() => handleRemoveArg(index)}>
               <Trash2 className="h-4 w-4" />
