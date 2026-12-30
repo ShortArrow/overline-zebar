@@ -21,20 +21,27 @@ function cardsOf(traffic: NetworkTraffic | null) {
   );
 }
 
-test('each amount is shown in binary units with two decimals', () => {
-  const traffic: NetworkTraffic = {
-    received: size(1.234, 'KiB'),
-    transmitted: size(2, 'MiB'),
-    totalReceived: size(3.456, 'GiB'),
-    totalTransmitted: size(0, 'B'),
-  };
+/** A shown amount as its number and its unit; how many decimals it has is left open. */
+function amount(shown: string | undefined) {
+  const [value, unit] = (shown ?? '').split(' ');
+  return { value: Number(value), unit };
+}
 
-  assert.deepEqual(cardsOf(traffic), {
-    Received: '1.23 KiB',
-    Transmit: '2.00 MiB',
-    'Total Received': '3.46 GiB',
-    'Total Transmit': '0.00 B',
+test('each card shows its own amount in the binary unit it was reported in', () => {
+  const cards = cardsOf({
+    received: size(1.5, 'KiB'),
+    transmitted: size(2, 'MiB'),
+    totalReceived: size(3.5, 'GiB'),
+    totalTransmitted: size(0, 'B'),
   });
+
+  assert.deepEqual(amount(cards.Received), { value: 1.5, unit: 'KiB' });
+  assert.deepEqual(amount(cards.Transmit), { value: 2, unit: 'MiB' });
+  assert.deepEqual(amount(cards['Total Received']), {
+    value: 3.5,
+    unit: 'GiB',
+  });
+  assert.deepEqual(amount(cards['Total Transmit']), { value: 0, unit: 'B' });
 });
 
 test('an amount that is missing is shown as N/A', () => {

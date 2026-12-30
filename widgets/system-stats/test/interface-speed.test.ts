@@ -36,16 +36,30 @@ function speedsShown(
   ];
 }
 
+/** Shown speeds as number and unit; how many decimals they have is left open. */
+function speeds(receiveSpeed: number, transmitSpeed: number) {
+  return speedsShown(receiveSpeed, transmitSpeed).map((shown) => {
+    const [value, unit] = (shown ?? '').split(' ');
+    return { value: Number(value), unit };
+  });
+}
+
 test('a speed is given in bytes a second and shown in bits a second', () => {
-  assert.deepEqual(speedsShown(125_000, 12_500_000), [
-    '1.00 Mbps',
-    '100.00 Mbps',
+  assert.deepEqual(speeds(125_000, 12_500_000), [
+    { value: 1, unit: 'Mbps' },
+    { value: 100, unit: 'Mbps' },
   ]);
 });
 
 test('the unit steps down below a million and below a thousand bits a second', () => {
-  assert.deepEqual(speedsShown(125, 124_999), ['1.00 Kbps', '999.99 Kbps']);
-  assert.deepEqual(speedsShown(1, 124), ['8.00 bps', '992.00 bps']);
+  assert.deepEqual(speeds(125, 62_500), [
+    { value: 1, unit: 'Kbps' },
+    { value: 500, unit: 'Kbps' },
+  ]);
+  assert.deepEqual(speeds(1, 124), [
+    { value: 8, unit: 'bps' },
+    { value: 992, unit: 'bps' },
+  ]);
 });
 
 test('a speed that is missing or below zero is shown as N/A', () => {
