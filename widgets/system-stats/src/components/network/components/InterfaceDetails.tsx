@@ -4,13 +4,16 @@ import * as zebar from 'zebar';
 import List from './List';
 import { CopyToClipboard } from '@/components/common/CopyToClipboard';
 
-const formatSpeed = (bytesPerSecond: number | null | undefined): string => {
-  if (!bytesPerSecond || bytesPerSecond < 0) return 'N/A';
-  if (bytesPerSecond === 0) return '0 Mbps';
-  const bps = bytesPerSecond * 8;
-  if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(2)} Mbps`;
-  if (bps >= 1_000) return `${(bps / 1_000).toFixed(2)} Kbps`;
-  return `${bps.toFixed(2)} bps`;
+/** A link speed as Zebar reports it, in bits a second. */
+const formatSpeed = (bitsPerSecond: number | null | undefined): string => {
+  if (bitsPerSecond == null || bitsPerSecond < 0) return 'N/A';
+  if (bitsPerSecond === 0) return '0 Mbps';
+  if (bitsPerSecond >= 1_000_000) {
+    return `${(bitsPerSecond / 1_000_000).toFixed(2)} Mbps`;
+  }
+  if (bitsPerSecond >= 1_000)
+    return `${(bitsPerSecond / 1_000).toFixed(2)} Kbps`;
+  return `${bitsPerSecond.toFixed(2)} bps`;
 };
 
 interface Props {
