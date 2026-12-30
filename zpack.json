@@ -22,7 +22,6 @@
       "includeFiles": [
         "widgets/main/dist/index.html",
         "widgets/main/dist/assets/**",
-        "widgets/main/dist/config.json",
         "widgets/main/dist/geistMono/**",
         "widgets/main/README.md"
       ],
@@ -68,7 +67,6 @@
       "includeFiles": [
         "widgets/system-stats/dist/index.html",
         "widgets/system-stats/dist/assets/**",
-        "widgets/system-stats/dist/config.json",
         "widgets/system-stats/dist/geistMono/**",
         "widgets/system-stats/README.md"
       ],
@@ -109,7 +107,6 @@
       "includeFiles": [
         "widgets/script-launcher/dist/index.html",
         "widgets/script-launcher/dist/assets/**",
-        "widgets/script-launcher/dist/config.json",
         "widgets/script-launcher/dist/geistMono/**",
         "widgets/script-launcher/README.md"
       ],
