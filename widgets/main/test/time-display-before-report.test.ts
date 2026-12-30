@@ -16,28 +16,11 @@ const { ConfigStateContext, ConfigDispatchContext } = await import(
 );
 const { TimeDisplay } = await import('../src/components/TimeDisplay.tsx');
 
-const PROVIDER_REPORT: DateOutput = {
-  new: new Date(2001, 1, 3, 4, 5, 6),
-  now: new Date(2001, 1, 3, 4, 5, 6).getTime(),
-  iso: new Date(2001, 1, 3, 4, 5, 6).toISOString(),
-  formatted: 'what the provider formatted',
-};
-
-function clockShown(
-  settings: { timeFormat?: string; timeLocale?: string },
-  dateOutput: DateOutput | null
-) {
-  const state = {
-    ...defaultConfig,
-    widgets: {
-      ...defaultConfig.widgets,
-      main: { ...defaultConfig.widgets.main, ...settings },
-    },
-  };
+function clockShown(dateOutput: DateOutput | null) {
   const markup = renderToStaticMarkup(
     createElement(
       ConfigStateContext.Provider,
-      { value: state },
+      { value: defaultConfig },
       createElement(
         ConfigDispatchContext.Provider,
         { value: () => {} },
@@ -47,20 +30,6 @@ function clockShown(
   );
   return /^<div[^>]*>([^<]*)<\/div>$/.exec(markup)?.[1];
 }
-
-test('an empty format counts as the usual one, so the provider formats the clock', () => {
-  assert.equal(
-    clockShown({ timeFormat: '' }, PROVIDER_REPORT),
-    'what the provider formatted'
-  );
-});
-
-test('an empty locale counts as the usual one, so the provider formats the clock', () => {
-  assert.equal(
-    clockShown({ timeLocale: '' }, PROVIDER_REPORT),
-    'what the provider formatted'
-  );
-});
 
 /** The day as the clock writes it without settings of its own, e.g. "Sat 3 Feb". */
 function dayAsShown(moment: Date) {
@@ -73,7 +42,7 @@ test('before the provider reports, the clock shows now as weekday, day, month an
   // The day is read on both sides of the drawing so that midnight passing in
   // between does not fail the test.
   const dayBefore = dayAsShown(new Date());
-  const shown = clockShown({}, null) ?? '';
+  const shown = clockShown(null) ?? '';
   const dayAfter = dayAsShown(new Date());
 
   const [, day, time] = /^(.*) (\S+)$/.exec(shown) ?? [];

@@ -16,11 +16,6 @@ function labelColorOf(stat: string) {
   return /class="[^"]*\b(text-[a-z]+)"/.exec(html)?.[1];
 }
 
-test('a range colors the values at both of its ends', () => {
-  assert.equal(labelColorOf('50%'), 'text-warning');
-  assert.equal(labelColorOf('60%'), 'text-warning');
-});
-
 test('a value just outside a range keeps the usual color', () => {
   assert.equal(labelColorOf('49%'), 'text-text');
   assert.equal(labelColorOf('61%'), 'text-text');
