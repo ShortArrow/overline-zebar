@@ -62,19 +62,24 @@ test('an empty locale counts as the usual one, so the provider formats the clock
   );
 });
 
-test('before the provider reports, the clock shows now as weekday, day, month and time', () => {
-  const now = new Date();
-  const shown = clockShown({}, null);
-  const day = String(now.getDate());
-  const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(
-    now
-  );
-  const month = new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(
-    now
-  );
+/** The day as the clock writes it without settings of its own, e.g. "Sat 3 Feb". */
+function dayAsShown(moment: Date) {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-GB', options).format(moment);
+  return `${part({ weekday: 'short' })} ${part({ day: 'numeric' })} ${part({ month: 'short' })}`;
+}
 
-  assert.match(
-    shown ?? '',
-    new RegExp(`^${weekday} ${day} ${month} \\d\\d:\\d\\d$`)
+test('before the provider reports, the clock shows now as weekday, day, month and time', () => {
+  // The day is read on both sides of the drawing so that midnight passing in
+  // between does not fail the test.
+  const dayBefore = dayAsShown(new Date());
+  const shown = clockShown({}, null) ?? '';
+  const dayAfter = dayAsShown(new Date());
+
+  const [, day, time] = /^(.*) (\S+)$/.exec(shown) ?? [];
+  assert.ok(
+    day === dayBefore || day === dayAfter,
+    `"${shown}" does not start with ${dayBefore}`
   );
+  assert.match(time ?? '', /^\d\d:\d\d$/);
 });
