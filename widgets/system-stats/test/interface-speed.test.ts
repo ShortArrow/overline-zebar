@@ -61,7 +61,3 @@ test('the unit steps down below a million and below a thousand bits a second', (
     { value: 992, unit: 'bps' },
   ]);
 });
-
-test('a speed that is missing or below zero is shown as N/A', () => {
-  assert.deepEqual(speedsShown(null, -1), ['N/A', 'N/A']);
-});

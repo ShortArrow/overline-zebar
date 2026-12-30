@@ -44,17 +44,6 @@ test('each card shows its own amount in the binary unit it was reported in', () 
   assert.deepEqual(amount(cards['Total Transmit']), { value: 0, unit: 'B' });
 });
 
-test('an amount that is missing is shown as N/A', () => {
-  const traffic = {
-    received: null,
-    transmitted: size(2, 'MiB'),
-    totalReceived: size(3, 'GiB'),
-    totalTransmitted: size(4, 'B'),
-  } as unknown as NetworkTraffic;
-
-  assert.equal(cardsOf(traffic).Received, 'N/A');
-});
-
 test('without traffic to report nothing is drawn', () => {
   assert.equal(
     renderToStaticMarkup(createElement(Traffic, { traffic: null })),

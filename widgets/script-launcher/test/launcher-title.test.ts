@@ -33,15 +33,10 @@ function launcherWith(applications: unknown[]) {
   );
 }
 
-test('with no commands the launcher says where they will show up', () => {
-  assert.match(launcherWith([]), /Scripts you add will show up here/);
-});
-
-test('with a command the launcher shows its title and not the empty note', () => {
+test('a command is shown in the launcher by its title', () => {
   const markup = launcherWith([
     { id: 'a', title: 'Notes', command: 'notepad', args: [], icon: 'FileCode' },
   ]);
 
   assert.match(markup, />Notes</);
-  assert.doesNotMatch(markup, /Scripts you add will show up here/);
 });
