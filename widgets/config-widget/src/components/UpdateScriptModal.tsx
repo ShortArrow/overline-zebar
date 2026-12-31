@@ -117,7 +117,7 @@ export function UpdateScriptModal({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent className="max-h-full grid-rows-[auto_minmax(0,1fr)_auto]">
         <DialogHeader>
           <DialogTitle>
             {isEditing ? 'Edit Application' : 'Add New Application'}
@@ -128,7 +128,7 @@ export function UpdateScriptModal({
               : 'Add a new application to your launcher.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-y-4 py-4">
+        <div className="flex flex-col gap-y-4 py-4 overflow-y-auto">
           <div className="flex gap-2">
             <Select
               value={newApp.icon || ''}
