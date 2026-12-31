@@ -81,11 +81,13 @@ function loadConfig(forceReload = false): RootConfig {
 /**
  * Puts the scripts into the saved settings and changes nothing else there,
  * so that the next load finds the ids this load gave. Other widgets are not
- * told: what they show does not change. If storage refuses the write, the
- * settings in use stay as loaded and the next load gives ids again.
+ * told: what they show does not change. If storage refuses the write, or
+ * another widget has saved since `savedText` was read, nothing is written:
+ * the settings in use stay as loaded and the next load gives ids again.
  */
 function storeScripts(savedText: string, scripts: unknown[]) {
   try {
+    if (localStorage.getItem(STORAGE_KEY) !== savedText) return;
     const saved = JSON.parse(savedText);
     saved.widgets['script-launcher'].applications = scripts;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));

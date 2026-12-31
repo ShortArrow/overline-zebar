@@ -29,17 +29,26 @@ function settingsWith(applications: LauncherCommand[]): string {
 let stored: Map<string, string>;
 let writes: number;
 let refuseWrites: boolean;
+/** What another widget does to storage right after this one read it. */
+let afterNextRead: (() => void) | null;
 
 beforeEach(() => {
   stored = new Map();
   writes = 0;
   refuseWrites = false;
+  afterNextRead = null;
   emittedEvents.length = 0;
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     writable: true,
     value: {
-      getItem: (key: string) => stored.get(key) ?? null,
+      getItem: (key: string) => {
+        const value = stored.get(key) ?? null;
+        const then = afterNextRead;
+        afterNextRead = null;
+        then?.();
+        return value;
+      },
       setItem: (key: string, value: string) => {
         writes += 1;
         if (refuseWrites) throw new Error('storage is full');
@@ -347,4 +356,50 @@ test('a list inside the list of scripts is left as it is', () => {
 
   assert.deepEqual(scripts[1], inner);
   assert.equal(scripts[0].id, 'x');
+});
+
+test('new ids are not written over what another widget saved in the meantime', () => {
+  const saved = customSettingsWith([
+    script('x', 'Notes'),
+    script('x', 'Paint'),
+  ]);
+  const savedByTheOther = JSON.stringify({
+    ...saved,
+    app: { ...saved.app, radius: '5px' },
+  });
+  stored.set(STORAGE_KEY, JSON.stringify(saved));
+  afterNextRead = () => stored.set(STORAGE_KEY, savedByTheOther);
+
+  const scripts = scriptsOf(configService.loadConfig(true));
+
+  assert.deepEqual(
+    scripts.map(({ title }) => title),
+    ['Notes', 'Paint']
+  );
+  assert.equal(stored.get(STORAGE_KEY), savedByTheOther);
+  assert.equal(writes, 0);
+});
+
+test('an id that is null, true or false counts as no id', () => {
+  const scripts = loaded([
+    { ...script('x', 'Notes'), id: null } as never,
+    { ...script('x', 'Paint'), id: true } as never,
+    { ...script('x', 'Terminal'), id: false } as never,
+  ]);
+
+  for (const { id } of scripts) {
+    assert.equal(typeof id, 'string');
+    assert.notEqual(id, '');
+  }
+  assert.equal(new Set(scripts.map(({ id }) => id)).size, 3);
+});
+
+test('import still refuses a file in which a script has no id or a number as id', () => {
+  const { id: _id, ...withoutId } = script('x', 'Notes');
+  const withNumber = { ...script('x', 'Notes'), id: 7 };
+
+  for (const refused of [withoutId, withNumber]) {
+    const result = parseImportedConfig(settingsWith([refused as never]));
+    assert.equal(result.success, false);
+  }
 });
