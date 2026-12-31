@@ -39,10 +39,15 @@ function loadConfig(forceReload = false): RootConfig {
       }
     });
 
-    // Scripts are told apart by id, here and in the merge below.
+    // Scripts are told apart by id, here and in the merge below. New ids
+    // are stored at once, so the next load finds the same ones.
     const launcher = parsed.widgets?.['script-launcher'];
     if (Array.isArray(launcher?.applications)) {
-      launcher.applications = withOwnIds(launcher.applications);
+      const scripts = withOwnIds(launcher.applications);
+      if (scripts.some((script, i) => script !== launcher.applications[i])) {
+        launcher.applications = scripts;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
     }
 
     // if (parsed.version < CURRENT_VERSION) parsed = migrate(parsed);
