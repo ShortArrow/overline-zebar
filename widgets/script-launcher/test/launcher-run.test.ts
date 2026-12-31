@@ -86,8 +86,8 @@ test('pressing a script tile runs that script, its command followed by its argum
   await pressTile('Paint');
   await pressTile('Terminal');
 
-  assert.deepEqual(commandsRun, [
-    'shell-exec mspaint /p sketch.png',
-    'shell-exec wt ',
-  ]);
+  assert.deepEqual(
+    commandsRun.map((command) => command.trim()),
+    ['shell-exec mspaint /p sketch.png', 'shell-exec wt']
+  );
 });

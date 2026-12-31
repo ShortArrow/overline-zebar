@@ -294,8 +294,8 @@ async function dismissDialog() {
       })
     );
   });
-  // A count, not the element: printing a page element in a failure message
-  // does not come back.
+  // A count, not the element: a failed comparison of the dialog React drew
+  // was seen not to come back.
   assert.equal(document.querySelectorAll('[role="dialog"]').length, 0);
 }
 

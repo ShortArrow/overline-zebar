@@ -111,10 +111,11 @@ async function press(element: Element) {
   });
 }
 
-async function type(placeholderStart: string, text: string) {
-  const input = [...document.querySelectorAll('input')].find((candidate) =>
-    candidate.placeholder.startsWith(placeholderStart)
-  );
+/** Types into the first input with such a placeholder, or the one at `place`. */
+async function type(placeholderStart: string, text: string, place = 0) {
+  const input = [...document.querySelectorAll('input')]
+    .filter((candidate) => candidate.placeholder.startsWith(placeholderStart))
+    .at(place);
   assert.ok(input, `an input for ${placeholderStart}`);
   await act(async () => {
     Object.getOwnPropertyDescriptor(
@@ -288,5 +289,38 @@ test('in the settings window, Delete removes only that script among scripts adde
   assert.deepEqual(list.scripts()[0], NOTES);
   assert.deepEqual(list.scripts().slice(1).map(withoutId), [
     { ...SHELL, title: 'Editor', command: 'code' },
+  ]);
+});
+
+test('in the settings window, Edit changes the command and the arguments the dialog was given', async () => {
+  const list = await scriptListWith([NOTES, PAINT]);
+
+  await press(list.buttonsOf(1).edit);
+  await type('Shell command', 'code');
+  await type('e.g.', '/q', 0);
+  await press(buttonNamed('Add Argument'));
+  await type('e.g.', '/new', -1);
+  await press(buttonNamed('Update'));
+
+  assert.deepEqual(list.scripts(), [
+    NOTES,
+    { ...PAINT, command: 'code', args: ['/q', PAINT.args[1], '/new'] },
+  ]);
+});
+
+test('in the settings window, a new script keeps the arguments the dialog was given', async () => {
+  const list = await scriptListWith([NOTES]);
+
+  await press(buttonNamed('Add New Application'));
+  await type('Title', 'Shell');
+  await type('Shell command', 'pwsh');
+  await press(buttonNamed('Add Argument'));
+  await type('e.g.', '-NoLogo', -1);
+  await press(buttonNamed('Add Argument'));
+  await type('e.g.', '-NoExit', -1);
+  await press(buttonNamed('Add'));
+
+  assert.deepEqual(list.scripts().slice(1).map(withoutId), [
+    { title: 'Shell', command: 'pwsh', args: ['-NoLogo', '-NoExit'] },
   ]);
 });
