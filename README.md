@@ -163,6 +163,17 @@ Here's a breakdown of the available options:
 - **Accessing Configuration**: Open the main **config-widget** by clicking the settings (gear) icon in the bottom right of the script launcher.
 - **Scripts**: Add, edit, and remove custom scripts. Each script has a name (which is displayed in the widget) and a shell command to be executed.
 
+### Behaviour that is not specified
+
+These items describe what the code does today, the project has not decided them, and they may change without notice.
+
+- **Generated theme, text colour**: The generator mixes the base colour into black on a light base or white on a dark base. It first tries a mix with 30% of the base colour. If that does not reach a contrast of at least 5.5 against the background, it tries 25%, 20%, 15%, 10%, then 5%, and if none reaches it the text is plain black or white, whichever is more readable.
+- **Clock**: An empty time format or time locale is treated as the default: format `EEE d MMM t` and locale `en-GB`.
+- **Clock**: Until Zebar's date provider has reported, the clock shows the computer's current time in the configured format and locale.
+- **System-Stats widget, network page, traffic**: Each amount is shown in the binary unit it is reported in, such as KiB, MiB or GiB.
+- **System-Stats widget, network page**: When the traffic data is missing, the traffic section is not drawn.
+- **System-Stats widget, network page**: Speeds and traffic amounts have two decimals, except a speed of zero, which is shown as `0 Mbps`; a missing speed or traffic amount is shown as `N/A`.
+
 ## Development
 
 To see live changes during development, follow the steps to build from source:
