@@ -9,6 +9,7 @@ const STORAGE_KEY = 'overline-zebar-config';
 let cachedConfig: RootConfig | null = null;
 
 import { generateId } from './utils/generateId';
+import { withOwnIds } from './utils/withOwnIds';
 
 function loadConfig(forceReload = false): RootConfig {
   if (cachedConfig && !forceReload) {
@@ -38,6 +39,16 @@ function loadConfig(forceReload = false): RootConfig {
       }
     });
 
+    // Scripts are told apart by id, here and in the merge below.
+    const launcher = parsed.widgets?.['script-launcher'];
+    if (Array.isArray(launcher?.applications)) {
+      const scripts = withOwnIds(launcher.applications);
+      if (scripts.some((script, i) => script !== launcher.applications[i])) {
+        launcher.applications = scripts;
+        storeScripts(stored, scripts);
+      }
+    }
+
     // if (parsed.version < CURRENT_VERSION) parsed = migrate(parsed);
 
     cachedConfig = deepMerge(defaultConfig, parsed);
@@ -64,6 +75,25 @@ function loadConfig(forceReload = false): RootConfig {
     cachedConfig = defaultConfig;
     saveConfig(cachedConfig);
     return cachedConfig;
+  }
+}
+
+/**
+ * Puts the scripts into `savedText`, the saved settings as this load read
+ * them, and saves that, so that the next load finds the ids this load gave.
+ * No other value in the saved settings changes. Other widgets are not told:
+ * what they show does not change. If storage refuses the write, the settings
+ * in use stay as loaded. A save another widget made at about the same
+ * moment, which this window has not seen yet, is overwritten, as when a
+ * setting is changed.
+ */
+function storeScripts(savedText: string, scripts: unknown[]) {
+  try {
+    const saved = JSON.parse(savedText);
+    saved.widgets['script-launcher'].applications = scripts;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (e) {
+    logger.error('Failed to save the new script ids', e);
   }
 }
 
