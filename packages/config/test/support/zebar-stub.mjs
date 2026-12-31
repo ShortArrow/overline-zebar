@@ -11,7 +11,8 @@
  * never loses focus.
  *
  * `startedPresets` lists the widgets the code under test asked Zebar to
- * open, each as [widget, preset], oldest first.
+ * open, each as [widget, preset, further arguments], oldest first. A test
+ * empties it before it acts.
  *
  * `createProviderGroup` answers with what `reports` holds under each
  * provider's name at that moment, and null for the others: a provider that
@@ -27,8 +28,8 @@ export const reports = {};
 
 export const startedPresets = [];
 
-export async function startWidgetPreset(widget, preset) {
-  startedPresets.push([widget, preset]);
+export async function startWidgetPreset(widget, preset, args) {
+  startedPresets.push([widget, preset, args]);
 }
 
 export function currentWidget() {

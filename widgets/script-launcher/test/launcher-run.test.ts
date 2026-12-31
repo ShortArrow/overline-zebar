@@ -87,7 +87,7 @@ test('pressing a script tile runs that script, its command followed by its argum
   await pressTile('Terminal');
 
   assert.deepEqual(
-    commandsRun.map((command) => command.trim()),
+    commandsRun.map((command) => command.trimEnd()),
     ['shell-exec mspaint /p sketch.png', 'shell-exec wt']
   );
 });
@@ -109,7 +109,9 @@ test('pressing the gear asks Zebar to open the settings window', async () => {
   await act(async () => {
     createRoot(container).render(createElement(Widget));
   });
-  const gear = [...container.querySelectorAll('button')].at(-1);
+  const gear = [...container.querySelectorAll('button')].find((button) =>
+    button.querySelector('svg.lucide-settings')
+  );
   assert.ok(gear, 'the gear button');
   startedPresets.length = 0;
 
@@ -119,5 +121,5 @@ test('pressing the gear asks Zebar to open the settings window', async () => {
     );
   });
 
-  assert.deepEqual(startedPresets, [['config-widget', 'default']]);
+  assert.deepEqual(startedPresets, [['config-widget', 'default', undefined]]);
 });
