@@ -313,3 +313,15 @@ test('an id that is a number or missing counts as no id, and what else the scrip
   assert.deepEqual((scripts[0] as never as { extra: unknown }).extra, [1, [2]]);
   assert.equal(scripts[1].id, '7');
 });
+
+test('a script that is the only one and has an empty id gets an id, and the id is saved', () => {
+  const scripts = loaded([script('', 'Notes')]);
+
+  assert.notEqual(scripts[0].id, '');
+  assert.equal(scripts[0].title, 'Notes');
+  const saved = JSON.parse(stored.get(STORAGE_KEY) ?? 'null');
+  assert.equal(
+    saved.widgets['script-launcher'].applications[0].id,
+    scripts[0].id
+  );
+});
