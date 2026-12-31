@@ -22,7 +22,7 @@ const { ConfigStateContext, ConfigDispatchContext, configReducer } =
   await import('@overline-zebar/config/src/ConfigReducer.tsx');
 const { default: App } = await import('../src/App.tsx');
 
-test('pressing a script tile runs that script, its command followed by its arguments', async () => {
+test('pressing a script tile runs that script, its command followed by its arguments if it has any', async () => {
   const settings = structuredClone({
     ...defaultConfig,
     widgets: {
@@ -42,6 +42,13 @@ test('pressing a script tile runs that script, its command followed by its argum
             command: 'mspaint',
             args: ['/p', 'sketch.png'],
             icon: 'AppWindow',
+          },
+          {
+            id: 'c',
+            title: 'Terminal',
+            command: 'wt',
+            args: [],
+            icon: 'Settings',
           },
         ],
       },
@@ -64,16 +71,23 @@ test('pressing a script tile runs that script, its command followed by its argum
   await act(async () => {
     createRoot(container).render(createElement(Widget));
   });
-  const paint = [...container.querySelectorAll('button:has(> span)')].find(
-    (tile) => tile.textContent === 'Paint'
-  );
-  assert.ok(paint, 'a tile named Paint');
-
-  await act(async () => {
-    paint.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true })
+  const pressTile = async (name: string) => {
+    const tile = [...container.querySelectorAll('button:has(> span)')].find(
+      (candidate) => candidate.textContent === name
     );
-  });
+    assert.ok(tile, `a tile named ${name}`);
+    await act(async () => {
+      tile.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true })
+      );
+    });
+  };
 
-  assert.deepEqual(commandsRun, ['shell-exec mspaint /p sketch.png']);
+  await pressTile('Paint');
+  await pressTile('Terminal');
+
+  assert.deepEqual(commandsRun, [
+    'shell-exec mspaint /p sketch.png',
+    'shell-exec wt ',
+  ]);
 });

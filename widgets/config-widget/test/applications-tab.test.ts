@@ -195,3 +195,98 @@ test('in the settings window, a script added after an Edit was saved goes after 
   ]);
   assert.deepEqual(list.scripts().slice(2).map(withoutId), [SHELL]);
 });
+
+async function addThroughDialog(script: typeof SHELL) {
+  await press(buttonNamed('Add New Application'));
+  await type('Title', script.title);
+  await type('Shell command', script.command);
+  await press(buttonNamed('Add'));
+}
+
+/** Closes the open dialog the way the Escape key does, without Add or Update. */
+async function dismissDialog() {
+  const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog, 'a dialog is open');
+  await act(async () => {
+    dialog.dispatchEvent(
+      new window.KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+  });
+  assert.equal(document.querySelectorAll('[role="dialog"]').length, 0);
+}
+
+test('in the settings window, a script added after an Edit was dismissed goes after the existing scripts', async () => {
+  const list = await scriptListWith([NOTES, PAINT]);
+  await press(list.buttonsOf(0).edit);
+  await dismissDialog();
+
+  await addThroughDialog(SHELL);
+
+  assert.deepEqual(list.scripts().slice(0, 2), [NOTES, PAINT]);
+  assert.deepEqual(list.scripts().slice(2).map(withoutId), [SHELL]);
+});
+
+test('in the settings window, a script is added also when the list already holds many', async () => {
+  const many = Array.from({ length: 7 }, (_, at) => ({
+    ...NOTES,
+    id: `n${at}`,
+    title: `Notes ${at}`,
+  }));
+  const list = await scriptListWith(many);
+
+  await addThroughDialog(SHELL);
+
+  assert.deepEqual(list.scripts().slice(0, 7), many);
+  assert.deepEqual(list.scripts().slice(7).map(withoutId), [SHELL]);
+  assert.deepEqual(list.listedNames(), [
+    ...many.map(({ title }) => title),
+    'Shell',
+  ]);
+});
+
+test('in the settings window, Edit changes only that script among scripts of the same name', async () => {
+  const twin = { ...NOTES, id: 'twin', args: ['other.txt'] };
+  const list = await scriptListWith([NOTES, twin, PAINT]);
+
+  await press(list.buttonsOf(1).edit);
+  await type('Title', 'Memo');
+  await press(buttonNamed('Update'));
+
+  assert.deepEqual(list.scripts(), [NOTES, { ...twin, title: 'Memo' }, PAINT]);
+});
+
+test('in the settings window, Delete removes only that script among scripts of the same name', async () => {
+  const twin = { ...NOTES, id: 'twin', args: ['other.txt'] };
+  const list = await scriptListWith([NOTES, twin, PAINT]);
+
+  await press(list.buttonsOf(1).remove);
+
+  assert.deepEqual(list.scripts(), [NOTES, PAINT]);
+});
+
+test('in the settings window, Delete on the only script leaves no script', async () => {
+  const list = await scriptListWith([NOTES]);
+
+  await press(list.buttonsOf(0).remove);
+
+  assert.deepEqual(list.scripts(), []);
+  assert.deepEqual(list.listedNames(), []);
+});
+
+test('in the settings window, Delete removes only that script among scripts added one after another', async () => {
+  const list = await scriptListWith([NOTES]);
+  await addThroughDialog(SHELL);
+  await addThroughDialog({ ...SHELL, title: 'Editor', command: 'code' });
+
+  await press(list.buttonsOf(1).remove);
+
+  assert.deepEqual(list.scripts()[0], NOTES);
+  assert.deepEqual(list.scripts().slice(1).map(withoutId), [
+    { ...SHELL, title: 'Editor', command: 'code' },
+  ]);
+});

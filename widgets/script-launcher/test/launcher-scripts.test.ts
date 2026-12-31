@@ -294,7 +294,9 @@ async function dismissDialog() {
       })
     );
   });
-  assert.equal(document.querySelector('[role="dialog"]'), null);
+  // A count, not the element: printing a page element in a failure message
+  // does not come back.
+  assert.equal(document.querySelectorAll('[role="dialog"]').length, 0);
 }
 
 test('a script added after an Edit was dismissed goes after the existing scripts', async () => {
@@ -335,6 +337,10 @@ test('a script is added also when the launcher already holds many', async () => 
 
   assert.deepEqual(launcher.scripts().slice(0, 7), many);
   assert.deepEqual(launcher.scripts().slice(7).map(withoutId), [SHELL]);
+  assert.deepEqual(launcher.tileNames(), [
+    ...many.map(({ title }) => title),
+    'Shell',
+  ]);
 });
 
 test('Edit changes only that script among scripts of the same name', async () => {
