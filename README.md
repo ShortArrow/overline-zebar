@@ -165,14 +165,14 @@ Here's a breakdown of the available options:
 
 ### Behaviour that is not specified
 
-These items describe what the code does today; the project has not decided them; they may change without notice.
+These items describe what the code does today, the project has not decided them, and they may change without notice.
 
-- **Generated theme, text colour**: The generator mixes the base colour into black on a light base or white on a dark base. If a mix with 30% of the base colour does not reach the contrast it looks for against the background, it tries 25%, 20%, 15%, 10%, then 5%. A contrast of exactly 5.5 is accepted.
+- **Generated theme, text colour**: The generator mixes the base colour into black on a light base or white on a dark base. It first tries a mix with 30% of the base colour. If that does not reach a contrast of at least 5.5 against the background, it tries 25%, 20%, 15%, 10%, then 5%, and if none reaches it the text is plain black or white, whichever is more readable.
 - **Clock**: An empty time format or time locale is treated as the default: format `EEE d MMM t` and locale `en-GB`.
-- **Clock**: Until Zebar's date provider has reported, the clock shows the current time in the default form (weekday, day, month, time).
+- **Clock**: Until Zebar's date provider has reported, the clock shows the computer's current time in the configured format and locale.
 - **System-Stats widget, network page, traffic**: Each amount is shown in the binary unit it is reported in, such as KiB, MiB or GiB.
 - **System-Stats widget, network page**: When the traffic data is missing, the traffic section is not drawn.
-- **System-Stats widget, network page**: Speeds and traffic amounts shown as numbers have two decimals.
+- **System-Stats widget, network page**: Speeds and traffic amounts have two decimals, except a speed of zero, which is shown as `0 Mbps`.
 
 ## Development
 

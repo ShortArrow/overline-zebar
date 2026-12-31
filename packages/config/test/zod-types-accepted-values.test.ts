@@ -21,11 +21,11 @@ function rangeColored(labelColor: string) {
 for (const labelColor of ['--text', '--warning', '--danger']) {
   test(`a range colored ${labelColor} is accepted and kept`, () => {
     const result = parseWithWidgets({
-      main: { systemStatThresholds: [rangeColored(labelColor)] },
+      main: { weatherThresholds: [rangeColored(labelColor)] },
     });
 
     assert.equal(result.success, true);
-    assert.deepEqual(result.data?.widgets.main?.systemStatThresholds, [
+    assert.deepEqual(result.data?.widgets.main?.weatherThresholds, [
       rangeColored(labelColor),
     ]);
   });
@@ -34,7 +34,7 @@ for (const labelColor of ['--text', '--warning', '--danger']) {
 test('a range with a color that is not one of the three is rejected', () => {
   for (const labelColor of ['--success', '']) {
     const result = parseWithWidgets({
-      main: { systemStatThresholds: [rangeColored(labelColor)] },
+      main: { weatherThresholds: [rangeColored(labelColor)] },
     });
 
     assert.equal(result.success, false, `"${labelColor}" was accepted`);

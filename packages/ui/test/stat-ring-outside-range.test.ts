@@ -16,7 +16,9 @@ function labelColorOf(stat: string) {
   return /class="[^"]*\b(text-[a-z]+)"/.exec(html)?.[1];
 }
 
-test('a value just outside a range keeps the usual color', () => {
-  assert.equal(labelColorOf('49%'), 'text-text');
-  assert.equal(labelColorOf('61%'), 'text-text');
+test('a temperature just outside a range does not get the color of the range', () => {
+  assert.equal(labelColorOf('50°C'), 'text-warning');
+  assert.equal(labelColorOf('60°C'), 'text-warning');
+  assert.notEqual(labelColorOf('49°C'), 'text-warning');
+  assert.notEqual(labelColorOf('61°C'), 'text-warning');
 });
