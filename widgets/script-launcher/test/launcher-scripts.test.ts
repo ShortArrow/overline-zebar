@@ -279,3 +279,98 @@ test('Edit changes the arguments the dialog was given', async () => {
     { ...PAINT, args: [...PAINT.args, '/new'] },
   ]);
 });
+
+/** Closes the open dialog the way the Escape key does, without Add or Update. */
+async function dismissDialog() {
+  const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog, 'a dialog is open');
+  await act(async () => {
+    dialog.dispatchEvent(
+      new window.KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+  });
+  assert.equal(document.querySelector('[role="dialog"]'), null);
+}
+
+test('a script added after an Edit was dismissed goes after the existing scripts', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+  await press(menuItemNamed('Edit', await openMenuOfTile(0)));
+  await dismissDialog();
+
+  await addThroughDialog(launcher, SHELL);
+
+  assert.deepEqual(launcher.scripts().slice(0, 2), [NOTES, PAINT]);
+  assert.deepEqual(launcher.scripts().slice(2).map(withoutId), [SHELL]);
+});
+
+test('a script added after an Edit was saved goes after the existing scripts', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+  await press(menuItemNamed('Edit', await openMenuOfTile(0)));
+  await type('Title', 'Memo');
+  await press(buttonNamed('Update'));
+
+  await addThroughDialog(launcher, SHELL);
+
+  assert.deepEqual(launcher.scripts().slice(0, 2), [
+    { ...NOTES, title: 'Memo' },
+    PAINT,
+  ]);
+  assert.deepEqual(launcher.scripts().slice(2).map(withoutId), [SHELL]);
+});
+
+test('a script is added also when the launcher already holds many', async () => {
+  const many = Array.from({ length: 7 }, (_, at) => ({
+    ...NOTES,
+    id: `n${at}`,
+    title: `Notes ${at}`,
+  }));
+  const launcher = await launcherWith(many);
+
+  await addThroughDialog(launcher, SHELL);
+
+  assert.deepEqual(launcher.scripts().slice(0, 7), many);
+  assert.deepEqual(launcher.scripts().slice(7).map(withoutId), [SHELL]);
+});
+
+test('Edit changes only that script among scripts of the same name', async () => {
+  const twin = { ...NOTES, id: 'twin', args: ['other.txt'] };
+  const launcher = await launcherWith([NOTES, twin, PAINT]);
+
+  await press(menuItemNamed('Edit', await openMenuOfTile(1)));
+  await type('Title', 'Memo');
+  await press(buttonNamed('Update'));
+
+  assert.deepEqual(launcher.scripts(), [
+    NOTES,
+    { ...twin, title: 'Memo' },
+    PAINT,
+  ]);
+});
+
+test('Edit changes the argument that was typed over and no other', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+
+  await press(menuItemNamed('Edit', await openMenuOfTile(1)));
+  await type('e.g.', '/q', 0);
+  await press(buttonNamed('Update'));
+
+  assert.deepEqual(launcher.scripts(), [
+    NOTES,
+    { ...PAINT, args: ['/q', PAINT.args[1]] },
+  ]);
+});
+
+test('Edit keeps the icon of the script', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+
+  await press(menuItemNamed('Edit', await openMenuOfTile(1)));
+  await type('Title', 'Draw');
+  await press(buttonNamed('Update'));
+
+  assert.equal(launcher.scripts()[1].icon, PAINT.icon);
+});
