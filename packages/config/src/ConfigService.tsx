@@ -83,8 +83,9 @@ function loadConfig(forceReload = false): RootConfig {
  * them, and saves that, so that the next load finds the ids this load gave.
  * No other value in the saved settings changes. Other widgets are not told:
  * what they show does not change. If storage refuses the write, the settings
- * in use stay as loaded. A save another widget made after `savedText` was
- * read is overwritten, as with every other save of the settings.
+ * in use stay as loaded. A save another widget made at about the same
+ * moment, which this window has not seen yet, is overwritten, as when a
+ * setting is changed.
  */
 function storeScripts(savedText: string, scripts: unknown[]) {
   try {
