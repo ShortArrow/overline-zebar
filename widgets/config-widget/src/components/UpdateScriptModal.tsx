@@ -75,7 +75,7 @@ export function ArgumentEditor({
       <label className="block text-sm font-medium text-text/80">
         Arguments
       </label>
-      <div className="max-h-32 overflow-y-auto pr-2 mt-2 space-y-2">
+      <div className="max-h-32 max-sm:max-h-none overflow-y-auto pr-2 mt-2 space-y-2">
         {args.map((arg, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
