@@ -6,6 +6,9 @@
  *
  * `windowSize` is the size the widget's window reports. A test sets its
  * fields before it acts.
+ *
+ * `createProviderGroup` answers with providers that have not reported yet:
+ * every output is null and no report ever comes.
  */
 export const emittedEvents = [];
 
@@ -21,5 +24,14 @@ export function currentWidget() {
         return { ...windowSize };
       },
     },
+  };
+}
+
+export function createProviderGroup(providers) {
+  return {
+    outputMap: Object.fromEntries(
+      Object.keys(providers).map((name) => [name, null])
+    ),
+    onOutput() {},
   };
 }
