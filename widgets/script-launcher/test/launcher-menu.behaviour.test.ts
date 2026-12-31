@@ -34,9 +34,10 @@ async function drawLauncherWith(applications: unknown[]) {
   return container;
 }
 
-test("a tile's right-click menu is headed by the script's name", async () => {
+test("Given a script appears in the launcher, when the person right-clicks the script tile, then the menu that opens is headed by the script's name", async () => {
   const launcher = await drawLauncherWith([
-    { id: 'a', title: 'Notes', command: 'notepad', args: [], icon: 'FileCode' },
+    { id: 'a', title: 'Paint', command: 'mspaint', args: [], icon: 'FileCode' },
+    { id: 'b', title: 'Notes', command: 'notepad', args: [], icon: 'FileCode' },
   ]);
   const tile = [...launcher.querySelectorAll('button')].find(
     (button) => button.textContent === 'Notes'
@@ -49,7 +50,9 @@ test("a tile's right-click menu is headed by the script's name", async () => {
     );
   });
 
-  const menu = document.querySelector('[role="menu"]');
-  assert.ok(menu, 'the menu opened');
-  assert.match(menu.textContent ?? '', /^Notes/);
+  const menus = document.querySelectorAll('[role="menu"]');
+  assert.equal(menus.length, 1, 'one menu opened');
+  const heading = menus[0].querySelector('[data-slot="context-menu-label"]');
+  assert.equal(heading?.textContent, 'Notes');
+  assert.match(menus[0].textContent ?? '', /^Notes/);
 });
