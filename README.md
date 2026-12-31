@@ -161,7 +161,7 @@ Here's a breakdown of the available options:
 ### Widget Specific > Script Launcher
 
 - **Accessing Configuration**: Open the main **config-widget** by clicking the settings (gear) icon in the bottom right of the script launcher.
-- **Scripts**: Add, edit, and remove custom scripts. Each script has a name (which is displayed in the widget) and a shell command to be executed.
+- **Scripts**: Add, edit, and remove custom scripts. Each script has a name (which is displayed in the widget) and a shell command to be executed. When settings are imported or loaded, a script with an empty id or an id an earlier script already has gets a new id. The first script with an id keeps it, and no scripts are removed or reordered.
 
 ### Behaviour that is not specified
 

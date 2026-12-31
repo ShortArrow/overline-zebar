@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withOwnIds } from './utils/withOwnIds';
 
 const SystrayIconSchema = z.string();
 
@@ -75,7 +76,7 @@ export const LauncherCommandSchema = z.object({
 
 export const ScriptLauncherWidgetSettingsSchema =
   BaseWidgetSettingsSchema.extend({
-    applications: z.array(LauncherCommandSchema),
+    applications: z.array(LauncherCommandSchema).transform(withOwnIds),
   });
 
 export const AllWidgetSettingsSchema = z.object({

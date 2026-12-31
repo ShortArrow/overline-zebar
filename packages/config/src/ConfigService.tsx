@@ -9,6 +9,7 @@ const STORAGE_KEY = 'overline-zebar-config';
 let cachedConfig: RootConfig | null = null;
 
 import { generateId } from './utils/generateId';
+import { withOwnIds } from './utils/withOwnIds';
 
 function loadConfig(forceReload = false): RootConfig {
   if (cachedConfig && !forceReload) {
@@ -37,6 +38,12 @@ function loadConfig(forceReload = false): RootConfig {
         logger.log(`Generated new ID for theme: ${theme.name}`);
       }
     });
+
+    // Scripts are told apart by id, here and in the merge below.
+    const launcher = parsed.widgets?.['script-launcher'];
+    if (Array.isArray(launcher?.applications)) {
+      launcher.applications = withOwnIds(launcher.applications);
+    }
 
     // if (parsed.version < CURRENT_VERSION) parsed = migrate(parsed);
 
