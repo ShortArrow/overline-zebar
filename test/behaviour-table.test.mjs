@@ -37,9 +37,7 @@ function scenarioNamesIn(table) {
 }
 
 function testNamesIn(source) {
-  return [
-    ...source.matchAll(/^test\(\s*(['"`])(.*?)\1,\s*(?:async\s*)?\(/gm),
-  ].map((match) => match[2]);
+  return [...source.matchAll(TEST_CALL)].map((match) => match[2]);
 }
 
 function testCallsIn(source) {
@@ -56,6 +54,24 @@ function otherTestRunnerImportsIn(source) {
     .filter((name) => name !== '' && name !== 'test' && !HOOKS.includes(name));
 }
 
+const TEST_CALL = /^test\(\s*(['"`])(.*?)\1,\s*(?:async\s*)?\(/gm;
+
+/**
+ * How often a file mentions `test` or node:test outside the calls this check
+ * reads and outside comments. One mention of each is the import; any more is
+ * a second way to reach `test`.
+ */
+function mentionsOfTestIn(source) {
+  const code = source
+    .replace(TEST_CALL, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
+  return {
+    test: (code.match(/(?<![\w.:'"/-])test(?![\w'":/-])/g) ?? []).length,
+    module: code.split('node:test').length - 1,
+  };
+}
+
 const rows = filesMatching('test/behaviour/*.md').flatMap((path) =>
   scenarioNamesIn(read(path))
 );
@@ -69,6 +85,7 @@ test('every test in a behaviour file is written the way this check reads', () =>
     const source = read(path);
     assert.equal(testCallsIn(source).length, testNamesIn(source).length, path);
     assert.deepEqual(otherTestRunnerImportsIn(source), [], path);
+    assert.deepEqual(mentionsOfTestIn(source), { test: 1, module: 1 }, path);
   }
 });
 
