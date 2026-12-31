@@ -189,6 +189,10 @@ pnpm run build:watch --filter <widget-name>
 
 This will start the development server for all widgets with hot reloading. Zebar will automatically restart on save if the widget is selected.
 
+### Behaviour tests
+
+Files in `test/behaviour/*.md` contain tables where each row describes something a person does with the widgets in Given / When the person / Then form. Each row has a test with the same name in a `*.behaviour.test.ts` file in a package or widget's `test` folder. Running `pnpm test` at the repository root fails if a row has no test or such a test has no row, because a row without a test is a promise nobody checks, while a test without a row checks something the README never promised. To add a behaviour, add the row and then add the test with that name.
+
 ## Contributions
 
 Pull requests are welcome. If you find any issues or have feature suggestions, feel free to open an issue on GitHub.

@@ -10,7 +10,8 @@
     "build": "vite build",
     "build:watch": "vite build --watch",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import ../../packages/config/test/support/register.mjs --test \"test/*.test.ts\""
   },
   "dependencies": {
     "@overline-zebar/config": "workspace:*",
