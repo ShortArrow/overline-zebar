@@ -10,8 +10,9 @@
 //
 // The names are read from the source, so a behaviour test has to be written
 // as `test('name', () => {` at the start of a line: no `it`, no `describe`, no
-// `test.skip`, no options. Anything else fails here instead of going unseen.
-// Text in a comment that looks like such a call is counted as one.
+// `test.skip`, no options, and `test` taken from node:test under its own name.
+// Anything else fails here instead of going unseen. Text in a comment that
+// looks like such a call is counted as one.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -45,6 +46,16 @@ function testCallsIn(source) {
   return source.match(/(?<![\w.])(?:test|it|describe)(?:\.\w+)?\s*\(/g) ?? [];
 }
 
+const HOOKS = ['beforeEach', 'afterEach', 'before', 'after'];
+
+/** What a file takes from node:test besides `test` and the set-up hooks. */
+function otherTestRunnerImportsIn(source) {
+  return [...source.matchAll(/import\s*([^;]*?)\s*from\s*'node:test'/g)]
+    .flatMap((match) => match[1].replace(/[{}]/g, '').split(','))
+    .map((name) => name.trim())
+    .filter((name) => name !== '' && name !== 'test' && !HOOKS.includes(name));
+}
+
 const rows = filesMatching('test/behaviour/*.md').flatMap((path) =>
   scenarioNamesIn(read(path))
 );
@@ -57,6 +68,7 @@ test('every test in a behaviour file is written the way this check reads', () =>
   for (const path of testFiles) {
     const source = read(path);
     assert.equal(testCallsIn(source).length, testNamesIn(source).length, path);
+    assert.deepEqual(otherTestRunnerImportsIn(source), [], path);
   }
 });
 
