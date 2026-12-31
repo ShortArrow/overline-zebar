@@ -10,6 +10,9 @@
  * `tauriWindow.listen` takes a listener and never calls it: the window here
  * never loses focus.
  *
+ * `startedPresets` lists the widgets the code under test asked Zebar to
+ * open, each as [widget, preset], oldest first.
+ *
  * `createProviderGroup` answers with what `reports` holds under each
  * provider's name at that moment, and null for the others: a provider that
  * has not reported yet. No later report ever comes. A test that needs a
@@ -21,6 +24,12 @@ export const emittedEvents = [];
 export const windowSize = { width: 0, height: 0 };
 
 export const reports = {};
+
+export const startedPresets = [];
+
+export async function startWidgetPreset(widget, preset) {
+  startedPresets.push([widget, preset]);
+}
 
 export function currentWidget() {
   return {

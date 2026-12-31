@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 
 // The launcher asks for its providers when its module loads, so the window
 // manager has to be reporting before the import below.
-const { reports } = await import(
+const { reports, startedPresets } = await import(
   '../../../packages/config/test/support/zebar-stub.mjs'
 );
 const commandsRun: string[] = [];
@@ -90,4 +90,34 @@ test('pressing a script tile runs that script, its command followed by its argum
     commandsRun.map((command) => command.trim()),
     ['shell-exec mspaint /p sketch.png', 'shell-exec wt']
   );
+});
+
+test('pressing the gear asks Zebar to open the settings window', async () => {
+  const container = document.body.appendChild(document.createElement('div'));
+  function Widget() {
+    const [state, dispatch] = useReducer(configReducer, defaultConfig);
+    return createElement(
+      ConfigStateContext.Provider,
+      { value: state },
+      createElement(
+        ConfigDispatchContext.Provider,
+        { value: dispatch },
+        createElement(App)
+      )
+    );
+  }
+  await act(async () => {
+    createRoot(container).render(createElement(Widget));
+  });
+  const gear = [...container.querySelectorAll('button')].at(-1);
+  assert.ok(gear, 'the gear button');
+  startedPresets.length = 0;
+
+  await act(async () => {
+    gear.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true })
+    );
+  });
+
+  assert.deepEqual(startedPresets, [['config-widget', 'default']]);
 });
