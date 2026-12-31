@@ -143,4 +143,5 @@ test('Given settings changed from their defaults, when the person resets the set
 
   assert.deepEqual(widget.settings(), DEFAULTS_AS_SHIPPED);
   assert.deepEqual(widget.savedSettings(), DEFAULTS_AS_SHIPPED);
+  assert.deepEqual(configService.loadConfig(true), DEFAULTS_AS_SHIPPED);
 });
