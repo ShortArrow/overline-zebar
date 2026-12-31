@@ -7,6 +7,7 @@ import { configService } from '../src/ConfigService.tsx';
 import { defaultConfig } from '../src/defaults/default-config.ts';
 import type { LauncherCommand, RootConfig } from '../src/types.ts';
 import { parseImportedConfig } from '../src/zod-types.ts';
+import { emittedEvents } from './support/zebar-stub.mjs';
 
 const STORAGE_KEY = 'overline-zebar-config';
 
@@ -26,15 +27,24 @@ function settingsWith(applications: LauncherCommand[]): string {
 }
 
 let stored: Map<string, string>;
+let writes: number;
+let refuseWrites: boolean;
 
 beforeEach(() => {
   stored = new Map();
+  writes = 0;
+  refuseWrites = false;
+  emittedEvents.length = 0;
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     writable: true,
     value: {
       getItem: (key: string) => stored.get(key) ?? null,
-      setItem: (key: string, value: string) => void stored.set(key, value),
+      setItem: (key: string, value: string) => {
+        writes += 1;
+        if (refuseWrites) throw new Error('storage is full');
+        stored.set(key, value);
+      },
     },
   });
 });
@@ -193,4 +203,100 @@ test('stored scripts that are not scripts at all are left alone, and so are the 
       applications
     );
   }
+});
+
+/** Saved settings a person changed in many places, with two scripts sharing an id. */
+function customSettingsWith(applications: unknown[]) {
+  return {
+    ...defaultConfig,
+    note: 'a key this version does not know',
+    app: {
+      ...defaultConfig.app,
+      radius: '77px',
+      themes: [
+        ...defaultConfig.app.themes,
+        { name: 'mine', colors: { '--background': '#101010' } },
+      ],
+    },
+    widgets: {
+      main: { ...defaultConfig.widgets.main, marginX: 12 },
+      'script-launcher': { applications, extra: true },
+    },
+  };
+}
+
+test('giving ids changes only the ids in what is saved, in one write, and tells no other widget', () => {
+  const saved = customSettingsWith([
+    { ...script('x', 'Notes'), extra: 1 },
+    { ...script('x', 'Paint'), extra: 2 },
+  ]);
+  stored.set(STORAGE_KEY, JSON.stringify(saved));
+
+  const scripts = scriptsOf(configService.loadConfig(true));
+
+  assert.equal(writes, 1);
+  assert.deepEqual(emittedEvents, []);
+  const after = JSON.parse(stored.get(STORAGE_KEY) ?? 'null');
+  assert.deepEqual(after.widgets['script-launcher'].applications, scripts);
+  assert.deepEqual(scripts[1], { ...script(scripts[1].id, 'Paint'), extra: 2 });
+  after.widgets['script-launcher'].applications[1].id = 'x';
+  assert.deepEqual(after, saved);
+});
+
+test('scripts that each have their own id are loaded without a write', () => {
+  stored.set(
+    STORAGE_KEY,
+    JSON.stringify(
+      customSettingsWith([script('x', 'Notes'), script('y', 'Paint')])
+    )
+  );
+  const before = stored.get(STORAGE_KEY);
+
+  configService.loadConfig(true);
+
+  assert.equal(writes, 0);
+  assert.equal(stored.get(STORAGE_KEY), before);
+});
+
+test('when storage refuses the write, the settings are loaded all the same', () => {
+  const saved = customSettingsWith([
+    script('x', 'Notes'),
+    script('x', 'Paint'),
+  ]);
+  stored.set(STORAGE_KEY, JSON.stringify(saved));
+  refuseWrites = true;
+
+  const settings = configService.loadConfig(true);
+
+  assert.equal(settings.app.radius, '77px');
+  assert.deepEqual(
+    scriptsOf(settings).map(({ title }) => title),
+    ['Notes', 'Paint']
+  );
+  assert.equal(stored.get(STORAGE_KEY), JSON.stringify(saved));
+});
+
+test('scripts are given ids also in saved settings that have nothing else', () => {
+  stored.set(
+    STORAGE_KEY,
+    JSON.stringify({
+      version: defaultConfig.version,
+      app: defaultConfig.app,
+    })
+  );
+
+  assert.deepEqual(scriptsOf(configService.loadConfig(true)), []);
+});
+
+test('an id that is a number or missing counts as no id, and what else the script holds stays', () => {
+  const scripts = loaded([
+    { ...script('x', 'Notes'), id: 7, extra: [1, [2]] } as never,
+    script('7', 'Paint'),
+  ]);
+
+  assert.equal(typeof scripts[0].id, 'string');
+  assert.notEqual(scripts[0].id, '');
+  assert.notEqual(scripts[0].id, '7');
+  assert.deepEqual((scripts[0] as never as { extra: unknown }).extra, [1, [2]]);
+  assert.equal(scripts[1].id, '7');
 });

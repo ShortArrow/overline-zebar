@@ -39,14 +39,13 @@ function loadConfig(forceReload = false): RootConfig {
       }
     });
 
-    // Scripts are told apart by id, here and in the merge below. New ids
-    // are stored at once, so the next load finds the same ones.
+    // Scripts are told apart by id, here and in the merge below.
     const launcher = parsed.widgets?.['script-launcher'];
     if (Array.isArray(launcher?.applications)) {
       const scripts = withOwnIds(launcher.applications);
       if (scripts.some((script, i) => script !== launcher.applications[i])) {
         launcher.applications = scripts;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        storeScripts(stored, scripts);
       }
     }
 
@@ -76,6 +75,22 @@ function loadConfig(forceReload = false): RootConfig {
     cachedConfig = defaultConfig;
     saveConfig(cachedConfig);
     return cachedConfig;
+  }
+}
+
+/**
+ * Puts the scripts into the saved settings and changes nothing else there,
+ * so that the next load finds the ids this load gave. Other widgets are not
+ * told: what they show does not change. If storage refuses the write, the
+ * settings in use stay as loaded and the next load gives ids again.
+ */
+function storeScripts(savedText: string, scripts: unknown[]) {
+  try {
+    const saved = JSON.parse(savedText);
+    saved.widgets['script-launcher'].applications = scripts;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (e) {
+    logger.error('Failed to save the new script ids', e);
   }
 }
 
