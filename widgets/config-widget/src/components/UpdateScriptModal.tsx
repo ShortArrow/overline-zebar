@@ -128,7 +128,7 @@ export function UpdateScriptModal({
               : 'Add a new application to your launcher.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-y-4 py-4 overflow-y-auto">
+        <div className="flex flex-col gap-y-4 py-4 -mx-1 px-1 overflow-y-auto">
           <div className="flex gap-2">
             <Select
               value={newApp.icon || ''}
