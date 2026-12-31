@@ -325,3 +325,26 @@ test('a script that is the only one and has an empty id gets an id, and the id i
     scripts[0].id
   );
 });
+
+test('ids that differ only in case or in spaces around them are different ids', () => {
+  const scripts = loaded([
+    script('x', 'Notes'),
+    script('X', 'Paint'),
+    script('x ', 'Terminal'),
+    script(' ', 'Editor'),
+  ]);
+
+  assert.deepEqual(
+    scripts.map(({ id }) => id),
+    ['x', 'X', 'x ', ' ']
+  );
+  assert.equal(writes, 0);
+});
+
+test('a list inside the list of scripts is left as it is', () => {
+  const inner = [{ id: 'x' }];
+  const scripts = loaded([script('x', 'Notes'), inner as never]);
+
+  assert.deepEqual(scripts[1], inner);
+  assert.equal(scripts[0].id, 'x');
+});
