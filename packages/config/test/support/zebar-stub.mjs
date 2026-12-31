@@ -7,6 +7,9 @@
  * `windowSize` is the size the widget's window reports. A test sets its
  * fields before it acts.
  *
+ * `tauriWindow.listen` takes a listener and never calls it: the window here
+ * never loses focus.
+ *
  * `createProviderGroup` answers with providers that have not reported yet:
  * every output is null and no report ever comes.
  */
@@ -23,6 +26,7 @@ export function currentWidget() {
       async outerSize() {
         return { ...windowSize };
       },
+      async listen() {},
     },
   };
 }
