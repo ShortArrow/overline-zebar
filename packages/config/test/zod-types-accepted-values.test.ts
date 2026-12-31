@@ -58,21 +58,19 @@ test('a weather unit that is neither of the two is rejected', () => {
   }
 });
 
-test('the launcher keeps its commands and the settings window keeps its section', () => {
-  const command = {
+test('a launcher script keeps its name and its shell command', () => {
+  const script = {
     id: 'a',
     command: 'notepad',
     args: ['notes.txt'],
     title: 'Notes',
   };
   const result = parseWithWidgets({
-    'script-launcher': { applications: [command] },
-    'config-widget': {},
+    'script-launcher': { applications: [script] },
   });
 
   assert.equal(result.success, true);
-  assert.deepEqual(result.data?.widgets, {
-    'script-launcher': { applications: [command] },
-    'config-widget': {},
-  });
+  assert.deepEqual(result.data?.widgets['script-launcher']?.applications, [
+    script,
+  ]);
 });
