@@ -276,16 +276,29 @@ test('when storage refuses the write, the settings are loaded all the same', () 
   assert.equal(stored.get(STORAGE_KEY), JSON.stringify(saved));
 });
 
-test('scripts are given ids also in saved settings that have nothing else', () => {
+test('saved settings without any widget are loaded as they are', () => {
   stored.set(
     STORAGE_KEY,
     JSON.stringify({
       version: defaultConfig.version,
-      app: defaultConfig.app,
+      app: { ...defaultConfig.app, radius: '77px' },
     })
   );
 
-  assert.deepEqual(scriptsOf(configService.loadConfig(true)), []);
+  const settings = configService.loadConfig(true);
+
+  assert.equal(settings.app.radius, '77px');
+  assert.deepEqual(scriptsOf(settings), []);
+  assert.equal(writes, 0);
+});
+
+test('an id is never empty, also when the generator comes up with nothing', (t) => {
+  const numbers = [0, 0.5];
+  t.mock.method(Math, 'random', () => numbers.shift() ?? 0.25);
+
+  const scripts = loaded([script('x', 'Notes'), script('x', 'Paint')]);
+
+  assert.equal(scripts[1].id, 'i');
 });
 
 test('an id that is a number or missing counts as no id, and what else the script holds stays', () => {
