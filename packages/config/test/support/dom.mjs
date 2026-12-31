@@ -31,13 +31,13 @@ for (const name of Object.getOwnPropertyNames(window)) {
     });
   }
 }
-// Node has its own of these, which the page's code must not get instead.
+// The page itself, and what Node also has under the same name: the page's
+// code must get the page's.
 const PAGE_OWN = [
   'window',
   'document',
   'navigator',
   'Event',
-  'CustomEvent',
   'localStorage',
   'sessionStorage',
 ];

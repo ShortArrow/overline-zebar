@@ -13,14 +13,27 @@ const { ConfigManagement } = await import(
 );
 
 const STORAGE_KEY = 'overline-zebar-config';
+const DEFAULTS_AS_SHIPPED = structuredClone(defaultConfig);
 
 test('pressing Reset Config puts the shown and the saved settings back to the defaults', async () => {
   const changed = {
     ...defaultConfig,
-    app: { ...defaultConfig.app, radius: '1.25rem' },
+    app: {
+      ...defaultConfig.app,
+      radius: '1.25rem',
+      themes: [
+        ...defaultConfig.app.themes,
+        { id: 'mine', name: 'mine', colors: { '--background': '#101010' } },
+      ],
+    },
     widgets: {
       ...defaultConfig.widgets,
       main: { ...defaultConfig.widgets.main, marginX: 12 },
+      'script-launcher': {
+        applications: [
+          { id: 'a', title: 'Notes', command: 'notepad', args: [], icon: '' },
+        ],
+      },
     },
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(changed));
@@ -46,7 +59,7 @@ test('pressing Reset Config puts the shown and the saved settings back to the de
     (button) => button.textContent === 'Reset Config'
   );
   assert.ok(reset);
-  assert.notDeepEqual(shown, defaultConfig);
+  assert.notDeepEqual(shown, DEFAULTS_AS_SHIPPED);
 
   await act(async () => {
     reset.dispatchEvent(
@@ -54,9 +67,9 @@ test('pressing Reset Config puts the shown and the saved settings back to the de
     );
   });
 
-  assert.deepEqual(shown, defaultConfig);
+  assert.deepEqual(shown, DEFAULTS_AS_SHIPPED);
   assert.deepEqual(
     JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'),
-    defaultConfig
+    DEFAULTS_AS_SHIPPED
   );
 });

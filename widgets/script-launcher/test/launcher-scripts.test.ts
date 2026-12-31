@@ -22,29 +22,37 @@ const NOTES: Script = {
   id: 'a',
   title: 'Notes',
   command: 'notepad',
-  args: [],
+  args: ['todo.txt'],
   icon: 'FileCode',
 };
 const PAINT: Script = {
   id: 'b',
   title: 'Paint',
   command: 'mspaint',
-  args: [],
+  args: ['/p', 'sketch.png'],
   icon: 'AppWindow',
+};
+const TERMINAL: Script = {
+  id: 'c',
+  title: 'Terminal',
+  command: 'wt',
+  args: ['-d', '.'],
+  icon: 'Settings',
 };
 
 /**
  * A launcher drawn on the page with the given scripts, keeping its settings
- * the way the widget does. `scripts()` is what the settings hold now.
+ * in a reducer as the widget does. `scripts()` is what those settings hold
+ * now; what is saved to storage is not looked at.
  */
 async function launcherWith(scripts: Script[]) {
-  let settings = {
+  let settings = structuredClone({
     ...defaultConfig,
     widgets: {
       ...defaultConfig.widgets,
       'script-launcher': { applications: scripts },
     },
-  };
+  });
   function Widget() {
     const [state, dispatch] = useReducer(configReducer, settings);
     settings = state;
@@ -59,7 +67,7 @@ async function launcherWith(scripts: Script[]) {
     );
   }
   document.body.replaceChildren();
-  localStorage.clear();
+  localStorage.setItem('overline-zebar-config', JSON.stringify(settings));
   const container = document.body.appendChild(document.createElement('div'));
   await act(async () => {
     createRoot(container).render(createElement(Widget));
@@ -123,49 +131,85 @@ function menuItemNamed(name: string, menu: Element) {
   return item;
 }
 
-test('a script added through the dialog is kept and shown as a tile', async () => {
-  const launcher = await launcherWith([NOTES]);
+async function addThroughDialog(
+  launcher: Awaited<ReturnType<typeof launcherWith>>,
+  script: { title: string; command: string; argument: string }
+) {
   const addButton = [...launcher.container.querySelectorAll('button')].at(-2);
   assert.ok(addButton);
-
   await press(addButton);
-  await type('Title', 'Paint');
-  await type('Shell command', 'mspaint');
+  await type('Title', script.title);
+  await type('Shell command', script.command);
+  await press(buttonNamed('Add Argument'));
+  await type('e.g.', script.argument);
   await press(buttonNamed('Add'));
+}
 
-  const scripts = launcher.scripts();
-  assert.deepEqual(
-    scripts.map(({ title, command, args }) => ({ title, command, args })),
-    [
-      { title: 'Notes', command: 'notepad', args: [] },
-      { title: 'Paint', command: 'mspaint', args: [] },
-    ]
-  );
-  assert.notEqual(scripts[1].id, '');
-  assert.notEqual(scripts[1].id, scripts[0].id);
-  assert.deepEqual(launcher.tileNames(), ['Notes', 'Paint']);
+const withoutId = ({ title, command, args }: Script) => ({
+  title,
+  command,
+  args,
 });
 
-test("Delete in a script's menu removes that script and no other", async () => {
+test('a script added through the dialog goes after the existing scripts', async () => {
   const launcher = await launcherWith([NOTES, PAINT]);
+
+  await addThroughDialog(launcher, {
+    title: 'Terminal',
+    command: 'wt',
+    argument: '--here',
+  });
+
+  assert.deepEqual(launcher.scripts().slice(0, 2), [NOTES, PAINT]);
+  assert.deepEqual(launcher.scripts().slice(2).map(withoutId), [
+    { title: 'Terminal', command: 'wt', args: ['--here'] },
+  ]);
+  assert.deepEqual(launcher.tileNames(), ['Notes', 'Paint', 'Terminal']);
+});
+
+test('Delete removes only that script, also among scripts added one after another', async () => {
+  const launcher = await launcherWith([NOTES]);
+  await addThroughDialog(launcher, {
+    title: 'Paint',
+    command: 'mspaint',
+    argument: '/p',
+  });
+  await addThroughDialog(launcher, {
+    title: 'Terminal',
+    command: 'wt',
+    argument: '-d',
+  });
 
   await press(menuItemNamed('Delete', await openMenuOf('Paint')));
 
-  assert.deepEqual(launcher.scripts(), [NOTES]);
-  assert.deepEqual(launcher.tileNames(), ['Notes']);
+  assert.deepEqual(launcher.scripts()[0], NOTES);
+  assert.deepEqual(launcher.scripts().slice(1).map(withoutId), [
+    { title: 'Terminal', command: 'wt', args: ['-d'] },
+  ]);
+  assert.deepEqual(launcher.tileNames(), ['Notes', 'Terminal']);
+});
+
+test("Delete in a script's menu removes that script and no other", async () => {
+  const launcher = await launcherWith([NOTES, PAINT, TERMINAL]);
+
+  await press(menuItemNamed('Delete', await openMenuOf('Paint')));
+
+  assert.deepEqual(launcher.scripts(), [NOTES, TERMINAL]);
+  assert.deepEqual(launcher.tileNames(), ['Notes', 'Terminal']);
 });
 
 test("Edit in a script's menu changes that script and keeps its place", async () => {
-  const launcher = await launcherWith([NOTES, PAINT]);
+  const launcher = await launcherWith([NOTES, PAINT, TERMINAL]);
 
-  await press(menuItemNamed('Edit', await openMenuOf('Notes')));
+  await press(menuItemNamed('Edit', await openMenuOf('Paint')));
   await type('Title', 'Editor');
   await type('Shell command', 'code');
   await press(buttonNamed('Update'));
 
   assert.deepEqual(launcher.scripts(), [
-    { ...NOTES, title: 'Editor', command: 'code' },
-    PAINT,
+    NOTES,
+    { ...PAINT, title: 'Editor', command: 'code' },
+    TERMINAL,
   ]);
-  assert.deepEqual(launcher.tileNames(), ['Editor', 'Paint']);
+  assert.deepEqual(launcher.tileNames(), ['Notes', 'Editor', 'Terminal']);
 });
