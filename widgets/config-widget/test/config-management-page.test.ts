@@ -15,27 +15,38 @@ const { ConfigManagement } = await import(
 const STORAGE_KEY = 'overline-zebar-config';
 const DEFAULTS_AS_SHIPPED = structuredClone(defaultConfig);
 
+/**
+ * A copy of the settings in which every text, number, yes/no and empty value
+ * differs from the original. Lists keep their length.
+ */
+function everySettingChanged<T>(value: T): T {
+  if (typeof value === 'string') return `${value}!` as T;
+  if (typeof value === 'number') return (value + 1) as T;
+  if (typeof value === 'boolean') return !value as T;
+  if (value === null) return 'set' as T;
+  if (Array.isArray(value)) return value.map(everySettingChanged) as T;
+  return Object.fromEntries(
+    Object.entries(value as object).map(([key, inner]) => [
+      key,
+      everySettingChanged(inner),
+    ])
+  ) as T;
+}
+
 test('pressing Reset Config puts the shown and the saved settings back to the defaults', async () => {
-  const changed = {
-    ...defaultConfig,
-    app: {
-      ...defaultConfig.app,
-      radius: '1.25rem',
-      themes: [
-        ...defaultConfig.app.themes,
-        { id: 'mine', name: 'mine', colors: { '--background': '#101010' } },
-      ],
-    },
-    widgets: {
-      ...defaultConfig.widgets,
-      main: { ...defaultConfig.widgets.main, marginX: 12 },
-      'script-launcher': {
-        applications: [
-          { id: 'a', title: 'Notes', command: 'notepad', args: [], icon: '' },
-        ],
-      },
-    },
-  };
+  const changed = everySettingChanged(DEFAULTS_AS_SHIPPED);
+  changed.app.themes.push({
+    id: 'mine',
+    name: 'mine',
+    colors: { '--background': '#101010' },
+  });
+  changed.widgets['script-launcher'].applications.push({
+    id: 'a',
+    title: 'Notes',
+    command: 'notepad',
+    args: [],
+    icon: '',
+  });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(changed));
   let shown = changed;
   function Widget() {

@@ -98,10 +98,11 @@ async function press(element: Element) {
   });
 }
 
-async function type(placeholderStart: string, text: string) {
-  const input = [...document.querySelectorAll('input')].find((candidate) =>
-    candidate.placeholder.startsWith(placeholderStart)
-  );
+/** Types into the first input with such a placeholder, or the one at `place`. */
+async function type(placeholderStart: string, text: string, place = 0) {
+  const input = [...document.querySelectorAll('input')]
+    .filter((candidate) => candidate.placeholder.startsWith(placeholderStart))
+    .at(place);
   assert.ok(input, `an input for ${placeholderStart}`);
   await act(async () => {
     Object.getOwnPropertyDescriptor(
@@ -112,9 +113,12 @@ async function type(placeholderStart: string, text: string) {
   });
 }
 
-async function openMenuOf(name: string) {
+/** Opens the right-click menu of the tile at that place, counted from 0. */
+async function openMenuOfTile(place: number) {
+  const tile = document.querySelectorAll('button:has(> span)')[place];
+  assert.ok(tile, `a tile at place ${place}`);
   await act(async () => {
-    buttonNamed(name).dispatchEvent(
+    tile.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
     );
   });
@@ -131,17 +135,24 @@ function menuItemNamed(name: string, menu: Element) {
   return item;
 }
 
+const deleteTile = async (place: number) =>
+  press(menuItemNamed('Delete', await openMenuOfTile(place)));
+
+type Launcher = Awaited<ReturnType<typeof launcherWith>>;
+
 async function addThroughDialog(
-  launcher: Awaited<ReturnType<typeof launcherWith>>,
-  script: { title: string; command: string; argument: string }
+  launcher: Launcher,
+  script: { title: string; command: string; args: string[] }
 ) {
   const addButton = [...launcher.container.querySelectorAll('button')].at(-2);
   assert.ok(addButton);
   await press(addButton);
   await type('Title', script.title);
   await type('Shell command', script.command);
-  await press(buttonNamed('Add Argument'));
-  await type('e.g.', script.argument);
+  for (const argument of script.args) {
+    await press(buttonNamed('Add Argument'));
+    await type('e.g.', argument, -1);
+  }
   await press(buttonNamed('Add'));
 }
 
@@ -151,65 +162,120 @@ const withoutId = ({ title, command, args }: Script) => ({
   args,
 });
 
-test('a script added through the dialog goes after the existing scripts', async () => {
-  const launcher = await launcherWith([NOTES, PAINT]);
+const SHELL = { title: 'Shell', command: 'pwsh', args: ['-NoLogo', '-NoExit'] };
+const EDITOR = { title: 'Editor', command: 'code', args: ['.'] };
 
-  await addThroughDialog(launcher, {
-    title: 'Terminal',
-    command: 'wt',
-    argument: '--here',
-  });
+test('the first script added through the dialog is the only script', async () => {
+  const launcher = await launcherWith([]);
 
-  assert.deepEqual(launcher.scripts().slice(0, 2), [NOTES, PAINT]);
-  assert.deepEqual(launcher.scripts().slice(2).map(withoutId), [
-    { title: 'Terminal', command: 'wt', args: ['--here'] },
-  ]);
-  assert.deepEqual(launcher.tileNames(), ['Notes', 'Paint', 'Terminal']);
+  await addThroughDialog(launcher, SHELL);
+
+  assert.deepEqual(launcher.scripts().map(withoutId), [SHELL]);
+  assert.deepEqual(launcher.tileNames(), ['Shell']);
 });
 
-test('Delete removes only that script, also among scripts added one after another', async () => {
-  const launcher = await launcherWith([NOTES]);
-  await addThroughDialog(launcher, {
-    title: 'Paint',
-    command: 'mspaint',
-    argument: '/p',
-  });
-  await addThroughDialog(launcher, {
-    title: 'Terminal',
-    command: 'wt',
-    argument: '-d',
-  });
+test('a script added through the dialog goes after the existing scripts', async () => {
+  const launcher = await launcherWith([NOTES, PAINT, TERMINAL]);
 
-  await press(menuItemNamed('Delete', await openMenuOf('Paint')));
+  await addThroughDialog(launcher, SHELL);
+
+  assert.deepEqual(launcher.scripts().slice(0, 3), [NOTES, PAINT, TERMINAL]);
+  assert.deepEqual(launcher.scripts().slice(3).map(withoutId), [SHELL]);
+  assert.deepEqual(launcher.tileNames(), [
+    'Notes',
+    'Paint',
+    'Terminal',
+    'Shell',
+  ]);
+});
+
+test('Delete removes only that script, also among scripts added before and after a delete', async () => {
+  const launcher = await launcherWith([NOTES]);
+  await addThroughDialog(launcher, SHELL);
+  await addThroughDialog(launcher, EDITOR);
+  await deleteTile(1);
+  await addThroughDialog(launcher, SHELL);
+
+  await deleteTile(1);
 
   assert.deepEqual(launcher.scripts()[0], NOTES);
-  assert.deepEqual(launcher.scripts().slice(1).map(withoutId), [
-    { title: 'Terminal', command: 'wt', args: ['-d'] },
-  ]);
-  assert.deepEqual(launcher.tileNames(), ['Notes', 'Terminal']);
+  assert.deepEqual(launcher.scripts().slice(1).map(withoutId), [SHELL]);
 });
 
-test("Delete in a script's menu removes that script and no other", async () => {
-  const launcher = await launcherWith([NOTES, PAINT, TERMINAL]);
+for (const place of [0, 1, 2]) {
+  test(`Delete in the menu of the script at place ${place} removes that script and no other`, async () => {
+    const scripts = [NOTES, PAINT, TERMINAL];
+    const launcher = await launcherWith(scripts);
 
-  await press(menuItemNamed('Delete', await openMenuOf('Paint')));
+    await deleteTile(place);
 
-  assert.deepEqual(launcher.scripts(), [NOTES, TERMINAL]);
-  assert.deepEqual(launcher.tileNames(), ['Notes', 'Terminal']);
+    assert.deepEqual(
+      launcher.scripts(),
+      scripts.filter((_, at) => at !== place)
+    );
+    assert.deepEqual(
+      launcher.tileNames(),
+      scripts.filter((_, at) => at !== place).map(({ title }) => title)
+    );
+  });
+}
+
+test('Delete removes only that script among scripts of the same name and command', async () => {
+  const twin = { ...NOTES, id: 'twin', args: ['other.txt'] };
+  const launcher = await launcherWith([NOTES, twin, PAINT]);
+
+  await deleteTile(1);
+
+  assert.deepEqual(launcher.scripts(), [NOTES, PAINT]);
 });
 
-test("Edit in a script's menu changes that script and keeps its place", async () => {
-  const launcher = await launcherWith([NOTES, PAINT, TERMINAL]);
+test('Delete on the only script leaves no script', async () => {
+  const launcher = await launcherWith([NOTES]);
 
-  await press(menuItemNamed('Edit', await openMenuOf('Paint')));
-  await type('Title', 'Editor');
+  await deleteTile(0);
+
+  assert.deepEqual(launcher.scripts(), []);
+  assert.deepEqual(launcher.tileNames(), []);
+});
+
+for (const place of [0, 2]) {
+  test(`Edit in the menu of the script at place ${place} changes that script and keeps its place`, async () => {
+    const scripts = [NOTES, PAINT, TERMINAL];
+    const launcher = await launcherWith(scripts);
+
+    await press(menuItemNamed('Edit', await openMenuOfTile(place)));
+    await type('Title', 'Editor');
+    await press(buttonNamed('Update'));
+
+    assert.deepEqual(
+      launcher.scripts(),
+      scripts.map((script, at) =>
+        at === place ? { ...script, title: 'Editor' } : script
+      )
+    );
+  });
+}
+
+test('Edit changes the command the dialog was given', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+
+  await press(menuItemNamed('Edit', await openMenuOfTile(1)));
   await type('Shell command', 'code');
+  await press(buttonNamed('Update'));
+
+  assert.deepEqual(launcher.scripts(), [NOTES, { ...PAINT, command: 'code' }]);
+});
+
+test('Edit changes the arguments the dialog was given', async () => {
+  const launcher = await launcherWith([NOTES, PAINT]);
+
+  await press(menuItemNamed('Edit', await openMenuOfTile(1)));
+  await press(buttonNamed('Add Argument'));
+  await type('e.g.', '/new', -1);
   await press(buttonNamed('Update'));
 
   assert.deepEqual(launcher.scripts(), [
     NOTES,
-    { ...PAINT, title: 'Editor', command: 'code' },
-    TERMINAL,
+    { ...PAINT, args: [...PAINT.args, '/new'] },
   ]);
-  assert.deepEqual(launcher.tileNames(), ['Notes', 'Editor', 'Terminal']);
 });
