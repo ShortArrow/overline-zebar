@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RootConfigSchema } from '../src/zod-types.ts';
+import {
+  LabelColorSchema,
+  MainWidgetSettingsSchema,
+  RootConfigSchema,
+} from '../src/zod-types.ts';
 
 const app = {
   useAutoTiling: false,
@@ -32,6 +36,10 @@ for (const labelColor of ['--text', '--warning', '--danger']) {
 }
 
 test('a range with a color that is not one of the three is rejected', () => {
+  assert.deepEqual(
+    LabelColorSchema.options.map((option) => option.value),
+    ['--danger', '--warning', '--text']
+  );
   for (const labelColor of ['--success', '']) {
     const result = parseWithWidgets({
       main: { weatherThresholds: [rangeColored(labelColor)] },
@@ -51,6 +59,12 @@ for (const weatherUnit of ['celsius', 'fahrenheit']) {
 }
 
 test('a weather unit that is neither of the two is rejected', () => {
+  assert.deepEqual(
+    MainWidgetSettingsSchema.shape.weatherUnit
+      .unwrap()
+      .options.map((option) => option.value),
+    ['celsius', 'fahrenheit']
+  );
   for (const weatherUnit of ['kelvin', '']) {
     const result = parseWithWidgets({ main: { weatherUnit } });
 
