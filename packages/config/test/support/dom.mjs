@@ -31,7 +31,17 @@ for (const name of Object.getOwnPropertyNames(window)) {
     });
   }
 }
-for (const name of ['window', 'document', 'navigator']) {
+// Node has its own of these, which the page's code must not get instead.
+const PAGE_OWN = [
+  'window',
+  'document',
+  'navigator',
+  'Event',
+  'CustomEvent',
+  'localStorage',
+  'sessionStorage',
+];
+for (const name of PAGE_OWN) {
   Object.defineProperty(globalThis, name, {
     configurable: true,
     get: () => window[name],
