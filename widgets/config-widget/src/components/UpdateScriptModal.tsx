@@ -81,7 +81,7 @@ export function ArgumentEditor({
             <Input
               value={arg}
               onChange={(e) => handleArgChange(index, e.target.value)}
-              placeholder="e.g. --new-window"
+              placeholder='e.g. --flag or "text with spaces"'
             />
             <Button onClick={() => handleRemoveArg(index)}>
               <Trash2 className="h-4 w-4" />
