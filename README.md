@@ -172,7 +172,7 @@ These items describe what the code does today, the project has not decided them,
 - **Clock**: Until Zebar's date provider has reported, the clock shows the computer's current time in the configured format and locale.
 - **System-Stats widget, network page, traffic**: Each amount is shown in the binary unit it is reported in, such as KiB, MiB or GiB.
 - **System-Stats widget, network page**: When the traffic data is missing, the traffic section is not drawn.
-- **System-Stats widget, network page**: Speeds and traffic amounts have two decimals, except a speed of zero, which is shown as `0 Mbps`.
+- **System-Stats widget, network page**: Speeds and traffic amounts have two decimals, except a speed of zero, which is shown as `0 Mbps`; a missing speed or traffic amount is shown as `N/A`.
 
 ## Development
 

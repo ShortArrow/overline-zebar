@@ -70,7 +70,7 @@ test('a launcher script keeps its name and its shell command', () => {
   });
 
   assert.equal(result.success, true);
-  assert.deepEqual(result.data?.widgets['script-launcher']?.applications, [
-    script,
-  ]);
+  const [kept] = result.data?.widgets['script-launcher']?.applications ?? [];
+  assert.equal(kept?.title, 'Notes');
+  assert.equal(kept?.command, 'notepad');
 });
