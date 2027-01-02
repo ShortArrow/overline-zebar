@@ -75,7 +75,7 @@ export function ArgumentEditor({
       <label className="block text-sm font-medium text-text/80">
         Arguments
       </label>
-      <div className="max-h-32 overflow-y-auto pr-2 mt-2 space-y-2">
+      <div className="max-h-32 max-sm:max-h-none overflow-y-auto pr-2 mt-2 space-y-2">
         {args.map((arg, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
@@ -117,7 +117,7 @@ export function UpdateScriptModal({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent className="max-h-full grid-rows-[auto_minmax(0,1fr)_auto]">
         <DialogHeader>
           <DialogTitle>
             {isEditing ? 'Edit Application' : 'Add New Application'}
@@ -128,7 +128,7 @@ export function UpdateScriptModal({
               : 'Add a new application to your launcher.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-y-4 py-4">
+        <div className="flex flex-col gap-y-4 py-4 -mx-1 px-1 overflow-y-auto">
           <div className="flex gap-2">
             <Select
               value={newApp.icon || ''}
