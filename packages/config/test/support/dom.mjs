@@ -31,7 +31,11 @@ for (const name of Object.getOwnPropertyNames(window)) {
     });
   }
 }
-for (const name of ['window', 'document', 'navigator']) {
+// Names Node has of its own that the tests have needed from the page so
+// far. Others Node has (CustomEvent, Blob, File, AbortController, navigator
+// and more) are still Node's own.
+const PAGE_OWN = ['Event', 'localStorage'];
+for (const name of PAGE_OWN) {
   Object.defineProperty(globalThis, name, {
     configurable: true,
     get: () => window[name],
